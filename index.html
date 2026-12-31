@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#050507" />
   <title>MENEX</title>
-  <script src="./config.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@300;400;500;600&display=swap');
+    :root {
+      --bg: #050507;
+      --glass: rgba(14, 14, 18, 0.78);
+      --border: rgba(255, 255, 255, 0.1);
+      --ember: #ff5722;
+      --ember-soft: rgba(255, 92, 38, 0.35);
+      --text: #e6e3df;
+      --muted: #8a8682;
+    }
 
     * {
       box-sizing: border-box;
@@ -19,11 +25,11 @@
 
     html, body {
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       overflow: hidden;
-      background: #040406;
-      color: #d4d4d8;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     #scene {
@@ -32,296 +38,288 @@
       width: 100%;
       height: 100%;
       display: block;
-      z-index: 1;
+      touch-action: manipulation;
     }
 
-    .hud-top {
+    /* Üst Bar */
+    .top-ui {
       position: fixed;
-      top: max(18px, env(safe-area-inset-top));
+      top: max(14px, env(safe-area-inset-top));
       left: 0;
       right: 0;
-      z-index: 10;
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 8px;
       pointer-events: none;
-      padding: 0 16px;
+      z-index: 10;
     }
 
-    .menex-title {
-      font-family: 'Cinzel', serif;
-      font-weight: 900;
-      font-size: clamp(2rem, 8vw, 3.4rem);
-      letter-spacing: 0.32em;
-      padding-left: 0.32em;
-      color: #09090b;
-      background: linear-gradient(180deg, #1b1b20 0%, #070709 55%, #16100e 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 1px rgba(255, 110, 40, 0.38))
-              drop-shadow(0 2px 10px rgba(0, 0, 0, 0.95))
-              drop-shadow(0 0 18px rgba(140, 40, 15, 0.18));
-      position: relative;
-      animation: charredPulse 5s ease-in-out infinite;
+    .brand {
+      font-size: clamp(24px, 6vw, 34px);
+      font-weight: 800;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: #241815;
+      text-shadow:
+        0 0 10px rgba(255, 78, 28, 0.65),
+        0 0 24px rgba(180, 35, 12, 0.45),
+        0 1px 0 rgba(255, 160, 110, 0.35);
     }
 
-    @keyframes charredPulse {
-      0%, 100% {
-        filter: drop-shadow(0 0 1px rgba(255, 120, 50, 0.35))
-                drop-shadow(0 3px 12px rgba(0, 0, 0, 0.98))
-                drop-shadow(0 0 16px rgba(120, 35, 12, 0.16));
-      }
-      50% {
-        filter: drop-shadow(0 0 2px rgba(255, 140, 65, 0.55))
-                drop-shadow(0 3px 14px rgba(0, 0, 0, 0.98))
-                drop-shadow(0 0 22px rgba(170, 50, 18, 0.28));
-      }
-    }
-
-    .visitor-wave {
-      margin-top: 8px;
-      font-size: clamp(0.75rem, 2.8vw, 0.9rem);
-      font-weight: 400;
-      letter-spacing: 0.08em;
-      color: rgba(190, 190, 200, 0.72);
-      background: rgba(10, 10, 14, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    .counter {
+      font-size: 13px;
+      color: #b7b3ae;
+      background: rgba(12, 12, 15, 0.72);
+      border: 1px solid var(--border);
       padding: 6px 16px;
       border-radius: 999px;
-      animation: waveFloat 4.2s ease-in-out infinite;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(8px);
     }
 
-    .visitor-wave span {
-      color: rgba(235, 235, 240, 0.92);
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    @keyframes waveFloat {
-      0%, 100% { transform: translateY(0px) rotate(-0.4deg); }
-      50% { transform: translateY(-4px) rotate(0.4deg); }
+    .counter b {
+      color: #fff;
+      font-weight: 700;
     }
 
     .audio-btn {
       position: fixed;
-      top: max(18px, env(safe-area-inset-top));
+      top: max(14px, env(safe-area-inset-top));
       right: 16px;
-      z-index: 15;
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: rgba(12, 12, 16, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #b4b4be;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid var(--border);
+      background: rgba(14, 14, 18, 0.75);
+      color: #d6d2cd;
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
 
-    .audio-btn:active {
-      transform: scale(0.92);
+    .audio-btn:active { transform: scale(0.92); }
+    .audio-btn.playing {
+      border-color: rgba(255, 96, 40, 0.5);
+      color: #ff8a5b;
     }
 
-    .hud-bottom {
+    /* Alt Buton */
+    .bottom-ui {
       position: fixed;
       bottom: max(22px, env(safe-area-inset-bottom));
       left: 0;
       right: 0;
-      z-index: 10;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
       pointer-events: none;
     }
 
-    .decorate-btn {
+    .btn-primary {
       pointer-events: auto;
+      border: 1px solid rgba(255, 110, 60, 0.35);
+      background: linear-gradient(180deg, rgba(28, 22, 22, 0.92), rgba(12, 10, 12, 0.96));
+      color: #f3efea;
+      font-size: 15px;
+      font-weight: 600;
       padding: 13px 28px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 130, 70, 0.22);
-      background: linear-gradient(180deg, rgba(24, 22, 26, 0.88) 0%, rgba(10, 10, 13, 0.94) 100%);
-      color: #e4e4e7;
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7), 0 0 18px rgba(255, 72, 24, 0.15);
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
 
-    .decorate-btn:hover {
-      border-color: rgba(255, 130, 70, 0.45);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.85), 0 0 18px rgba(200, 75, 25, 0.18);
+    .btn-primary:active { transform: scale(0.96); }
+
+    .status-toast {
+      font-size: 12px;
+      color: #ff9d7a;
+      background: rgba(20, 12, 12, 0.9);
+      border: 1px solid rgba(255, 87, 34, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      max-width: 90vw;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .decorate-btn:active {
-      transform: scale(0.96);
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
-    .modal-backdrop {
+    /* Modallar */
+    .overlay {
       position: fixed;
       inset: 0;
-      z-index: 30;
-      background: rgba(2, 2, 4, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      opacity: 0;
-      transition: opacity 0.22s ease;
+      z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-      opacity: 1;
-    }
+    .overlay.open { display: flex; }
 
-    .modal-card {
+    .modal {
       width: 100%;
-      max-width: 400px;
-      background: linear-gradient(180deg, #111116 0%, #09090c 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 380px;
+      background: #101014;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
 
-    .modal-header {
+    .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal-title {
-      font-size: 1rem;
-      font-weight: 600;
-      color: #e4e4e7;
-      letter-spacing: 0.03em;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f4f1ed;
     }
 
     .close-btn {
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.06);
-      color: #a1a1aa;
-      font-size: 1.1rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #bbb;
+      font-size: 18px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .field {
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .field label {
       display: block;
-      font-size: 0.76rem;
-      color: #8e8e98;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 6px;
-      letter-spacing: 0.04em;
     }
 
-    .field input, .field textarea {
+    .field input,
+    .field textarea {
       width: 100%;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: #08080b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 12px;
       padding: 11px 13px;
-      color: #f4f4f5;
+      color: #fff;
+      font-size: 14px;
       font-family: inherit;
-      font-size: 0.92rem;
       outline: none;
       user-select: text;
     }
 
-    .field input:focus, .field textarea:focus {
-      border-color: rgba(235, 110, 50, 0.45);
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(255, 92, 38, 0.65);
     }
 
     .field textarea {
+      min-height: 88px;
       resize: none;
-      height: 82px;
     }
 
-    .ornament-picker {
+    .types {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
+      margin-bottom: 14px;
     }
 
-    .orn-opt {
-      padding: 10px 4px;
+    .type-btn {
+      background: #09090c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.025);
-      color: #d4d4d8;
-      font-size: 1.15rem;
+      padding: 10px 4px;
+      color: #b7b3ae;
+      font-size: 18px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      transition: border-color 0.2s, background 0.2s;
+      gap: 3px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .orn-opt span {
-      font-size: 0.63rem;
-      color: #8e8e98;
+    .type-btn span {
+      font-size: 10px;
+      color: var(--muted);
     }
 
-    .orn-opt.selected {
-      border-color: rgba(255, 120, 55, 0.65);
-      background: rgba(255, 100, 40, 0.12);
+    .type-btn.active {
+      border-color: var(--ember);
+      background: rgba(255, 87, 34, 0.14);
+      color: #fff;
     }
+
+    .form-error {
+      display: none;
+      font-size: 12px;
+      color: #ff8e72;
+      background: rgba(255, 68, 34, 0.12);
+      border: 1px solid rgba(255, 68, 34, 0.35);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .form-error.show { display: block; }
 
     .submit-btn {
       width: 100%;
-      margin-top: 8px;
       padding: 13px;
-      border-radius: 13px;
-      border: 1px solid rgba(255, 120, 55, 0.35);
-      background: linear-gradient(180deg, #271712 0%, #160d0b 100%);
-      color: #f4f4f5;
-      font-size: 0.94rem;
-      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c63a14, #87210a);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
-      letter-spacing: 0.04em;
+      transition: opacity 0.15s ease;
     }
 
     .submit-btn:disabled {
-      opacity: 0.5;
-      cursor: default;
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
+    /* Not Okuma Kartı */
     .note-meta {
-      font-size: 0.78rem;
-      color: #8b8b96;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      padding-bottom: 10px;
     }
 
     .note-body {
-      font-size: 0.96rem;
+      background: #08080b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
       line-height: 1.6;
-      color: #d4d4dc;
+      color: #ece8e3;
       white-space: pre-wrap;
       word-break: break-word;
       user-select: text;
@@ -331,853 +329,731 @@
 <body>
   <canvas id="scene"></canvas>
 
-  <div class="hud-top">
-    <div class="menex-title">MENEX</div>
-    <div class="visitor-wave">
-      Siteyi ziyaret eden kişiler : <span id="visitorCount">0</span> / 1000
-    </div>
+  <div class="top-ui">
+    <div class="brand">MENEX</div>
+    <div class="counter">Siteyi ziyaret eden kişiler : <b id="visitorCount">0</b> / 1000</div>
   </div>
 
-  <button class="audio-btn" id="audioBtn" aria-label="Sesi aç/kapat" title="Müzik">
-    <svg id="audioIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <button class="audio-btn" id="audioBtn" aria-label="Sesi aç/kapat" title="Ses">
+    <svg id="audioIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
     </svg>
   </button>
 
-  <div class="hud-bottom">
-    <button class="decorate-btn" id="openModalBtn">Ağacı Süsle 😔</button>
+  <div class="bottom-ui">
+    <div class="status-toast" id="toast"></div>
+    <button class="btn-primary" id="openAddBtn">Ağacı Süsle</button>
   </div>
 
-  <!-- Süs Ekleme Penceresi -->
-  <div class="modal-backdrop" id="addModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">Kül Ağaca Bir İz Bırak</div>
-        <button class="close-btn" id="closeAddModal">&times;</button>
+  <!-- Not Ekleme Modalı -->
+  <div class="overlay" id="addOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Yanık Ağaca İz Bırak</div>
+        <button class="close-btn" id="closeAddBtn">&times;</button>
       </div>
-      <form id="ornamentForm">
+      <form id="addForm">
         <div class="field">
-          <label for="inputName">İsmin</label>
-          <input id="inputName" type="text" maxlength="28" placeholder="Adın..." required />
+          <label for="nameInput">İsmin</label>
+          <input id="nameInput" type="text" maxlength="28" placeholder="Adın veya mahlasın..." required />
         </div>
         <div class="field">
-          <label for="inputDate">Tarih</label>
-          <input id="inputDate" type="date" required />
+          <label for="noteInput">Notun</label>
+          <textarea id="noteInput" maxlength="240" placeholder="Küllerin arasına bir not bırak..." required></textarea>
         </div>
-        <div class="field">
-          <label for="inputNote">Notun</label>
-          <textarea id="inputNote" maxlength="240" placeholder="İçinden geçenleri yaz..." required></textarea>
+        <div class="types" id="typeSelector">
+          <button type="button" class="type-btn active" data-type="orb">●<span>Köz</span></button>
+          <button type="button" class="type-btn" data-type="star">✦<span>Yıldız</span></button>
+          <button type="button" class="type-btn" data-type="bell">▲<span>Çan</span></button>
+          <button type="button" class="type-btn" data-type="heart">♥<span>Kalp</span></button>
+          <button type="button" class="type-btn" data-type="tear">◆<span>Damla</span></button>
         </div>
-        <div class="field">
-          <label>Süs Seç</label>
-          <div class="ornament-picker" id="ornPicker">
-            <button type="button" class="orn-opt selected" data-type="orb">🔴<span>Küre</span></button>
-            <button type="button" class="orn-opt" data-type="star">⭐<span>Yıldız</span></button>
-            <button type="button" class="orn-opt" data-type="bell">🔔<span>Çan</span></button>
-            <button type="button" class="orn-opt" data-type="heart">❤️<span>Kalp</span></button>
-            <button type="button" class="orn-opt" data-type="tear">💧<span>Damla</span></button>
-          </div>
-        </div>
+        <div class="form-error" id="formError"></div>
         <button type="submit" class="submit-btn" id="submitBtn">Ağaca As</button>
       </form>
     </div>
   </div>
 
-  <!-- Not Okuma Penceresi -->
-  <div class="modal-backdrop" id="viewModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title" id="viewName"></div>
-        <button class="close-btn" id="closeViewModal">&times;</button>
+  <!-- Not Okuma Modalı -->
+  <div class="overlay" id="viewOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="viewName">Anonim</div>
+        <button class="close-btn" id="closeViewBtn">&times;</button>
       </div>
-      <div class="note-meta">
-        <span id="viewType"></span>
-        <span id="viewDate"></span>
-      </div>
+      <div class="note-meta" id="viewDate"></div>
       <div class="note-body" id="viewNote"></div>
     </div>
   </div>
 
-  <audio id="bgAudio" loop preload="auto" playsinline></audio>
-
+  <script src="./config.js"></script>
   <script>
-    (function () {
-      const cfg = window.MENEX_CONFIG || { AUDIO_RAW_URL: "", SYNC_INTERVAL_MS: 6000 };
-      const api = window.MENEX_API || null;
+    (() => {
+      // --- CONFIG OKUMA (tüm olası config.js yapılarıyla uyumlu) ---
+      const cfg = window.MENEX_CONFIG || window.APP_CONFIG || window.CONFIG || {};
+      const SERVER_URL = String(
+        cfg.SERVER_URL || cfg.API_URL || (typeof window.SERVER_URL === "string" ? window.SERVER_URL : "")
+      ).trim().replace(/\/+$/, "");
+      const API_SECRET_KEY = String(
+        cfg.API_SECRET_KEY || cfg.API_KEY || (typeof window.API_SECRET_KEY === "string" ? window.API_SECRET_KEY : "")
+      ).trim();
+      const AUDIO_URL = String(
+        cfg.AUDIO_URL || (typeof window.AUDIO_URL === "string" ? window.AUDIO_URL : "")
+      ).trim();
 
-      // ---------- SES SİSTEMİ ----------
-      const bgAudio = document.getElementById("bgAudio");
+      // --- DOM ---
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const visitorCountEl = document.getElementById("visitorCount");
+      const toastEl = document.getElementById("toast");
       const audioBtn = document.getElementById("audioBtn");
       const audioIcon = document.getElementById("audioIcon");
-      let isMuted = false;
 
-      if (cfg.AUDIO_RAW_URL) {
-        bgAudio.src = cfg.AUDIO_RAW_URL;
-        bgAudio.volume = 0.65;
+      const addOverlay = document.getElementById("addOverlay");
+      const openAddBtn = document.getElementById("openAddBtn");
+      const closeAddBtn = document.getElementById("closeAddBtn");
+      const addForm = document.getElementById("addForm");
+      const nameInput = document.getElementById("nameInput");
+      const noteInput = document.getElementById("noteInput");
+      const typeSelector = document.getElementById("typeSelector");
+      const formError = document.getElementById("formError");
+      const submitBtn = document.getElementById("submitBtn");
+
+      const viewOverlay = document.getElementById("viewOverlay");
+      const closeViewBtn = document.getElementById("closeViewBtn");
+      const viewName = document.getElementById("viewName");
+      const viewDate = document.getElementById("viewDate");
+      const viewNote = document.getElementById("viewNote");
+
+      let selectedType = "orb";
+      let ornaments = [];
+      let toastTimer = null;
+
+      function showToast(msg, duration = 3500) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), duration);
       }
 
-      function updateAudioIcon() {
-        if (isMuted || bgAudio.paused) {
-          audioIcon.innerHTML =
-            '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
-        } else {
-          audioIcon.innerHTML =
-            '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
-        }
+      // --- SES ---
+      let audio = null;
+      let audioStarted = false;
+
+      if (AUDIO_URL) {
+        audio = new Audio(AUDIO_URL);
+        audio.loop = true;
+        audio.volume = 0.45;
+      }
+
+      function updateAudioUI(playing) {
+        audioBtn.classList.toggle("playing", playing);
+        audioIcon.innerHTML = playing
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
       }
 
       function tryAutoPlay() {
-        if (!cfg.AUDIO_RAW_URL || isMuted) return;
-        bgAudio.play().then(updateAudioIcon).catch(() => updateAudioIcon());
+        if (!audio || audioStarted) return;
+        audio.play().then(() => {
+          audioStarted = true;
+          updateAudioUI(true);
+        }).catch(() => {});
       }
 
-      window.addEventListener("load", tryAutoPlay);
-      ["pointerdown", "touchstart", "keydown"].forEach((ev) => {
-        window.addEventListener(ev, function unlock() {
-          if (!isMuted && cfg.AUDIO_RAW_URL && bgAudio.paused) {
-            tryAutoPlay();
-          }
-          window.removeEventListener(ev, unlock);
-        }, { passive: true });
-      });
+      window.addEventListener("pointerdown", tryAutoPlay, { once: true });
 
       audioBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (!cfg.AUDIO_RAW_URL) return;
-        if (bgAudio.paused) {
-          isMuted = false;
-          bgAudio.play().catch(() => {});
-        } else {
-          isMuted = true;
-          bgAudio.pause();
+        if (!audio) {
+          showToast("Ses dosyası linki tanımlı değil.");
+          return;
         }
-        updateAudioIcon();
+        if (audio.paused) {
+          audio.play().then(() => {
+            audioStarted = true;
+            updateAudioUI(true);
+          }).catch(() => showToast("Ses başlatılamadı."));
+        } else {
+          audio.pause();
+          updateAudioUI(false);
+        }
       });
 
-      // ---------- YEREL YEDEK & VERİ SENKRONİZASYONU ----------
-      const LS_VISITORS = "menex_burned_visitors_v1";
-      const LS_ORNAMENTS = "menex_burned_ornaments_v1";
-      const visitorEl = document.getElementById("visitorCount");
-
-      let ornaments = [];
-      let knownIds = new Set();
-
-      function setVisitorDisplay(num) {
-        visitorEl.textContent = String(Math.max(0, num));
-      }
-
-      function loadLocalOrnaments() {
-        try {
-          return JSON.parse(localStorage.getItem(LS_ORNAMENTS) || "[]");
-        } catch {
-          return [];
-        }
-      }
-
-      function saveLocalOrnaments(list) {
-        try {
-          localStorage.setItem(LS_ORNAMENTS, JSON.stringify(list));
-        } catch {}
-      }
-
-      function mergeOrnaments(incoming, animateNew) {
-        incoming.forEach((item) => {
-          const id = item.id || `${item.name}_${item.date}_${item.rx}_${item.ry}`;
-          if (!knownIds.has(id)) {
-            knownIds.add(id);
-            const isFresh = Boolean(animateNew);
-            ornaments.push({
-              id,
-              name: item.name || "Anonim",
-              note: item.note || "",
-              date: item.date || "",
-              type: item.type || "orb",
-              rx: typeof item.rx === "number" ? item.rx : (Math.random() * 1.1 - 0.55),
-              ry: typeof item.ry === "number" ? item.ry : (0.2 + Math.random() * 0.65),
-              // burnProgress: 0 = yeni asıldı, 0..1 = alev alıp yarısı yanıyor, 1 = kalıcı yarı yanık
-              burnProgress: isFresh ? 0 : 1,
-              animAge: isFresh ? 0 : 99,
-              swingPhase: Math.random() * Math.PI * 2,
-              screenX: 0,
-              screenY: 0,
-            });
-          }
-        });
-      }
-
-      async function initData() {
-        const useServer = api && api.isConfigured();
-        if (useServer) {
-          try {
-            const alreadyCounted = sessionStorage.getItem("menex_visited");
-            const count = alreadyCounted
-              ? await api.getVisitors()
-              : await api.registerVisit();
-            sessionStorage.setItem("menex_visited", "1");
-            setVisitorDisplay(count);
-
-            const list = await api.getOrnaments();
-            mergeOrnaments(list, false);
-            return;
-          } catch {}
-        }
-
-        // Sunucu ayarlı değilse yerel yedek
-        let v = parseInt(localStorage.getItem(LS_VISITORS) || "0", 10);
-        if (!sessionStorage.getItem("menex_visited")) {
-          v += 1;
-          localStorage.setItem(LS_VISITORS, String(v));
-          sessionStorage.setItem("menex_visited", "1");
-        }
-        setVisitorDisplay(v);
-        mergeOrnaments(loadLocalOrnaments(), false);
-      }
-
-      setInterval(async () => {
-        if (!api || !api.isConfigured()) return;
-        try {
-          const [count, list] = await Promise.all([
-            api.getVisitors(),
-            api.getOrnaments(),
-          ]);
-          setVisitorDisplay(count);
-          mergeOrnaments(list, true);
-        } catch {}
-      }, cfg.SYNC_INTERVAL_MS || 6000);
-
-      // ---------- CANVAS & YÜKSEK DPI SİNEMATİK SAHNE ----------
-      const canvas = document.getElementById("scene");
-      const ctx = canvas.getContext("2d", { alpha: false });
-
-      let W = 0, H = 0, DPR = 1;
-      let tree = { baseX: 0, baseY: 0, height: 0, width: 0 };
-      let branches = [];
-      let ashParticles = [];
-      let fireSparks = [];
-      let bgStars = [];
-
-      function seededRandom(seed) {
-        let s = seed % 2147483647;
-        if (s <= 0) s += 2147483646;
+      // --- DETERMINISTIK RANDOM ---
+      function mulberry32(seed) {
+        let a = seed >>> 0;
         return function () {
-          s = (s * 16807) % 2147483647;
-          return (s - 1) / 2147483646;
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
 
-      function buildTreeGeometry() {
-        const rand = seededRandom(20261231);
-        branches = [];
-        const tiers = 15;
-        for (let i = 0; i < tiers; i++) {
-          const t = i / (tiers - 1); // 0 = tepe, 1 = alt
-          const yNorm = 0.06 + t * 0.84;
-          const halfSpan = (0.06 + Math.pow(t, 0.92) * 0.48) * (0.9 + rand() * 0.2);
+      // --- SPRITE ÖNBELLEĞİ (Sıfır shadowBlur, 60 FPS) ---
+      function makeGlowSprite(size, inner, mid, outer) {
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const g = c.getContext("2d");
+        const r = size / 2;
+        const grad = g.createRadialGradient(r, r, 0, r, r, r);
+        grad.addColorStop(0, inner);
+        grad.addColorStop(0.35, mid);
+        grad.addColorStop(1, outer);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        return c;
+      }
 
-          // Sol, sağ ve orta gölge dalları
-          [-1, 1].forEach((dir) => {
-            const subCount = 2 + Math.floor(t * 3);
-            const twigs = [];
-            for (let k = 0; k < subCount; k++) {
-              const frac = 0.25 + (k / subCount) * 0.7;
-              twigs.push({
-                frac,
-                len: (0.18 + rand() * 0.26) * halfSpan,
-                angle: dir * (0.35 + rand() * 0.55),
-                droop: 0.02 + rand() * 0.05,
-              });
-            }
-            branches.push({
-              yNorm,
-              dir,
-              span: halfSpan * (0.85 + rand() * 0.28),
-              droop: 0.04 + t * 0.09 + rand() * 0.03,
-              thickness: 1.5 + t * 5.2,
-              phase: rand() * Math.PI * 2,
-              twigs,
-              needles: Array.from({ length: 10 + Math.floor(t * 14) }, () => ({
-                frac: 0.12 + rand() * 0.88,
-                side: rand() > 0.5 ? 1 : -1,
-                len: 6 + rand() * 14,
-                ang: (rand() - 0.5) * 0.9,
-              })),
-            });
-          });
+      const emberSprite = makeGlowSprite(48, "rgba(255,210,130,0.95)", "rgba(255,75,20,0.45)", "rgba(255,30,0,0)");
+      const ornamentGlowSprite = makeGlowSprite(64, "rgba(255,175,110,0.7)", "rgba(220,70,25,0.25)", "rgba(0,0,0,0)");
+      const smokeSprite = makeGlowSprite(96, "rgba(55,52,58,0.16)", "rgba(32,30,35,0.08)", "rgba(0,0,0,0)");
+
+      // --- EKRAN & OFFSCREEN AĞAÇ KATMANI ---
+      let W = 0, H = 0, DPR = 1;
+      let treeBox = { cx: 0, top: 0, bottom: 0, halfW: 0, height: 0 };
+      let treeLayer = document.createElement("canvas");
+      let smolderPoints = [];
+      let ashParticles = [];
+      let emberParticles = [];
+      let smokeParticles = [];
+
+      function buildTreeLayer() {
+        treeLayer.width = Math.max(1, Math.floor(W * DPR));
+        treeLayer.height = Math.max(1, Math.floor(H * DPR));
+        const tctx = treeLayer.getContext("2d");
+        tctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        const rand = mulberry32(20261231);
+        smolderPoints = [];
+
+        // 1. Gece & kül atmosferi arkaplanı
+        const bgGrad = tctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, "#050508");
+        bgGrad.addColorStop(0.55, "#09090d");
+        bgGrad.addColorStop(0.86, "#110c0b");
+        bgGrad.addColorStop(1, "#070506");
+        tctx.fillStyle = bgGrad;
+        tctx.fillRect(0, 0, W, H);
+
+        const cx = W * 0.5;
+        const top = Math.max(118, H * 0.17);
+        const bottom = H - Math.max(92, H * 0.12);
+        const height = Math.max(240, bottom - top);
+        const halfW = Math.min(W * 0.43, height * 0.42);
+        treeBox = { cx, top, bottom, halfW, height };
+
+        // Ağaç arkasında çok hafif dumanlı silüet ışığı (ağaç arkaplanda kaybolmasın)
+        const halo = tctx.createRadialGradient(cx, top + height * 0.62, 10, cx, top + height * 0.62, halfW * 1.45);
+        halo.addColorStop(0, "rgba(75, 42, 32, 0.16)");
+        halo.addColorStop(0.5, "rgba(38, 36, 44, 0.09)");
+        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        tctx.fillStyle = halo;
+        tctx.fillRect(0, 0, W, H);
+
+        // 2. Küllü zemin tepesi
+        tctx.beginPath();
+        tctx.moveTo(0, H);
+        tctx.lineTo(0, bottom + 14);
+        tctx.quadraticCurveTo(cx, bottom - 26, W, bottom + 18);
+        tctx.lineTo(W, H);
+        tctx.closePath();
+        const groundGrad = tctx.createLinearGradient(0, bottom - 24, 0, H);
+        groundGrad.addColorStop(0, "#151214");
+        groundGrad.addColorStop(0.35, "#0a090b");
+        groundGrad.addColorStop(1, "#040406");
+        tctx.fillStyle = groundGrad;
+        tctx.fillRect(0, bottom - 30, W, H - bottom + 30);
+        tctx.fill();
+
+        // Zeminde yanık kömür taşları ve közler
+        for (let i = 0; i < 38; i++) {
+          const gx = cx + (rand() - 0.5) * halfW * 2.1;
+          const gy = bottom - 4 + rand() * 34;
+          const r = 1.5 + rand() * 4.5;
+          tctx.fillStyle = rand() > 0.25 ? "#0b0a0c" : "#1c191c";
+          tctx.beginPath();
+          tctx.ellipse(gx, gy, r * 1.4, r * 0.7, rand() * Math.PI, 0, Math.PI * 2);
+          tctx.fill();
+          if (rand() < 0.18 && Math.abs(gx - cx) < halfW * 0.7) {
+            smolderPoints.push({ x: gx, y: gy, size: 7 + rand() * 8, phase: rand() * 6.28 });
+          }
         }
+
+        // 3. Organik yanık gövde (eğri ve dokulu)
+        const trunkTopW = 2.5;
+        const trunkBotW = Math.max(13, halfW * 0.115);
+        const trunkCurve = (rand() - 0.5) * 10;
+
+        tctx.beginPath();
+        tctx.moveTo(cx - trunkBotW * 1.45, bottom + 6);
+        tctx.quadraticCurveTo(cx - trunkBotW * 0.75 + trunkCurve, top + height * 0.58, cx - trunkTopW, top + 6);
+        tctx.lineTo(cx + trunkTopW, top + 6);
+        tctx.quadraticCurveTo(cx + trunkBotW * 0.7 + trunkCurve, top + height * 0.58, cx + trunkBotW * 1.45, bottom + 6);
+        tctx.closePath();
+
+        const trunkGrad = tctx.createLinearGradient(cx - trunkBotW, 0, cx + trunkBotW, 0);
+        trunkGrad.addColorStop(0, "#1c1a1d");
+        trunkGrad.addColorStop(0.28, "#0b0a0c");
+        trunkGrad.addColorStop(0.75, "#050506");
+        trunkGrad.addColorStop(1, "#161315");
+        tctx.fillStyle = trunkGrad;
+        tctx.fill();
+
+        // Gövde içi yanık çatlaklar & köz damarları
+        for (let i = 0; i < 16; i++) {
+          const t = 0.25 + rand() * 0.72;
+          const y0 = top + t * height;
+          const wAt = trunkTopW + (trunkBotW - trunkTopW) * t;
+          const x0 = cx + (rand() - 0.5) * wAt * 1.1;
+          const len = 14 + rand() * 34;
+
+          tctx.beginPath();
+          tctx.moveTo(x0, y0);
+          tctx.lineTo(x0 + (rand() - 0.5) * 4, y0 + len * 0.5);
+          tctx.lineTo(x0 + (rand() - 0.5) * 5, y0 + len);
+          tctx.lineWidth = 1 + rand() * 1.2;
+          tctx.strokeStyle = rand() < 0.42 ? "rgba(215, 65, 22, 0.55)" : "rgba(60, 56, 62, 0.35)";
+          tctx.stroke();
+
+          if (rand() < 0.32 && t > 0.45) {
+            smolderPoints.push({ x: x0, y: y0 + len * 0.4, size: 8 + rand() * 9, phase: rand() * 6.28 });
+          }
+        }
+
+        // 4. Katmanlı, sarkık, gerçekçi yanık çam dalları + iğne kümeleri
+        const tiers = 26;
+        for (let tier = 0; tier < tiers; tier++) {
+          const p = tier / (tiers - 1); // 0 tepe -> 1 taban
+          const yBase = top + 14 + p * (height - 46);
+          const tierMaxSpan = halfW * (0.12 + Math.pow(p, 0.88) * 0.94);
+
+          // Her katmanda sol, sağ ve orta ön/arka dallar
+          const branchesInTier = tier < 4 ? 2 : 3;
+          for (let b = 0; b < branchesInTier; b++) {
+            const side = b === 0 ? -1 : b === 1 ? 1 : (rand() > 0.5 ? 0.42 : -0.42);
+            const len = tierMaxSpan * (0.72 + rand() * 0.36) * (Math.abs(side) < 1 ? 0.7 : 1);
+            const dir = Math.sign(side);
+            const droop = (12 + p * 38) * (0.7 + rand() * 0.6);
+            const endX = cx + side * len;
+            const endY = yBase + droop + (rand() - 0.5) * 10;
+            const ctrlX = cx + side * len * 0.48;
+            const ctrlY = yBase + droop * 0.25 - (1 - p) * 6;
+            const thick = Math.max(1.2, (1.4 + p * 4.4) * (Math.abs(side) < 1 ? 0.75 : 1));
+
+            // Üst kenar ince kül yansıması (derinlik verir)
+            tctx.beginPath();
+            tctx.moveTo(cx, yBase - 0.7);
+            tctx.quadraticCurveTo(ctrlX, ctrlY - 0.9, endX, endY - 0.6);
+            tctx.strokeStyle = "rgba(115, 118, 128, 0.16)";
+            tctx.lineWidth = thick * 0.85;
+            tctx.lineCap = "round";
+            tctx.stroke();
+
+            // Ana yanık dal gövdesi
+            tctx.beginPath();
+            tctx.moveTo(cx, yBase);
+            tctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+            tctx.strokeStyle = Math.abs(side) < 1 ? "#0c0b0e" : "#070709";
+            tctx.lineWidth = thick;
+            tctx.stroke();
+
+            // Alt yan dallar ve yanmış çam iğnesi kümeleri
+            const subCount = Math.floor(4 + p * 9);
+            for (let s = 1; s <= subCount; s++) {
+              const u = s / (subCount + 0.5);
+              const inv = 1 - u;
+              const sx = inv * inv * cx + 2 * inv * u * ctrlX + u * u * endX;
+              const sy = inv * inv * yBase + 2 * inv * u * ctrlY + u * u * endY;
+
+              const twigLen = (8 + (1 - u * 0.55) * (10 + p * 24)) * (0.65 + rand() * 0.65);
+              const angleBase = dir > 0 ? 0.45 : Math.PI - 0.45;
+              const spread = (rand() - 0.35) * 1.1;
+              const ang = angleBase + spread;
+              const tx = sx + Math.cos(ang) * twigLen;
+              const ty = sy + Math.sin(ang) * twigLen * 0.85 + 3;
+
+              tctx.beginPath();
+              tctx.moveTo(sx, sy);
+              tctx.lineTo(tx, ty);
+              tctx.lineWidth = Math.max(0.8, thick * (0.48 - u * 0.25));
+              tctx.strokeStyle = rand() > 0.22 ? "#09080b" : "#1a181d";
+              tctx.stroke();
+
+              // Yanmış iğne fırçaları (küçük kırık çıkıntılar)
+              const needles = 3 + Math.floor(rand() * 3);
+              tctx.beginPath();
+              for (let n = 0; n < needles; n++) {
+                const nu = 0.25 + (n / needles) * 0.75;
+                const nx = sx + (tx - sx) * nu;
+                const ny = sy + (ty - sy) * nu;
+                const nLen = 3.5 + rand() * 6.5;
+                const nAng = ang + (rand() > 0.5 ? 0.75 : -0.75) + (rand() - 0.5) * 0.4;
+                tctx.moveTo(nx, ny);
+                tctx.lineTo(nx + Math.cos(nAng) * nLen, ny + Math.sin(nAng) * nLen);
+              }
+              tctx.lineWidth = 0.9;
+              tctx.strokeStyle = rand() > 0.3 ? "rgba(14, 13, 17, 0.95)" : "rgba(58, 56, 64, 0.35)";
+              tctx.stroke();
+            }
+
+            // Bazı kırık dal uçlarında hafif kor noktası
+            if (rand() < 0.08 && tier > 4) {
+              smolderPoints.push({ x: endX, y: endY, size: 6 + rand() * 6, phase: rand() * 6.28 });
+            }
+          }
+        }
+
+        // Tepe kırık yanık uç
+        tctx.beginPath();
+        tctx.moveTo(cx, top + 16);
+        tctx.lineTo(cx - 2, top + 3);
+        tctx.lineTo(cx + 1, top - 10);
+        tctx.lineWidth = 2.2;
+        tctx.strokeStyle = "#161418";
+        tctx.stroke();
+        smolderPoints.push({ x: cx + 1, y: top - 9, size: 9, phase: 1.2 });
       }
 
       function initParticles() {
-        ashParticles = Array.from({ length: 95 }, () => ({
+        ashParticles = Array.from({ length: 42 }, () => ({
           x: Math.random() * W,
           y: Math.random() * H,
-          r: 0.8 + Math.random() * 2.1,
-          vy: 10 + Math.random() * 26,
-          vx: -12 + Math.random() * 24,
-          alpha: 0.12 + Math.random() * 0.42,
-          phase: Math.random() * Math.PI * 2,
-          ember: Math.random() < 0.1,
+          r: 0.9 + Math.random() * 1.9,
+          vy: 0.18 + Math.random() * 0.42,
+          vx: (Math.random() - 0.5) * 0.28,
+          a: 0.18 + Math.random() * 0.42,
+          phase: Math.random() * 6.28
         }));
 
-        bgStars = Array.from({ length: 55 }, () => ({
-          x: Math.random() * W,
-          y: Math.random() * H * 0.65,
-          r: 0.5 + Math.random() * 1.1,
-          a: 0.08 + Math.random() * 0.28,
-          phase: Math.random() * Math.PI * 2,
+        emberParticles = Array.from({ length: 20 }, () => ({
+          x: treeBox.cx + (Math.random() - 0.5) * treeBox.halfW * 1.5,
+          y: treeBox.top + Math.random() * treeBox.height,
+          size: 7 + Math.random() * 10,
+          vy: -(0.35 + Math.random() * 0.65),
+          phase: Math.random() * 6.28,
+          life: Math.random()
+        }));
+
+        smokeParticles = Array.from({ length: 7 }, (_, i) => ({
+          x: treeBox.cx + (Math.random() - 0.5) * treeBox.halfW * 0.7,
+          y: treeBox.bottom - (i / 7) * treeBox.height,
+          size: 70 + Math.random() * 75,
+          vy: -(0.16 + Math.random() * 0.18),
+          phase: Math.random() * 6.28
         }));
       }
 
       function resize() {
-        DPR = Math.min(window.devicePixelRatio || 1, 2.5);
         W = window.innerWidth;
         H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(W * DPR);
         canvas.height = Math.floor(H * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-        tree.baseX = W * 0.5;
-        tree.baseY = H * 0.84;
-        tree.height = Math.min(H * 0.60, W * 1.08);
-        tree.width = tree.height * 0.78;
-
-        if (!ashParticles.length) initParticles();
+        buildTreeLayer();
+        initParticles();
       }
 
-      buildTreeGeometry();
-      resize();
       window.addEventListener("resize", resize);
+      resize();
 
-      // Rüzgar eğrisi (tepede daha güçlü salınım)
-      function getWindOffset(yNorm, time) {
-        const flex = Math.pow(1 - yNorm, 1.55);
-        const primary = Math.sin(time * 1.25 - yNorm * 2.2) * 18;
-        const gust = Math.sin(time * 2.7 + yNorm * 3.5) * 5.5;
-        const micro = Math.sin(time * 0.55) * 8;
-        return (primary + gust + micro) * flex;
+      // --- SÜS KOORDİNAT & ÇİZİM ---
+      function getOrnamentPos(o, now) {
+        const y = treeBox.top + o.ry * treeBox.height;
+        const coneFactor = 0.16 + Math.pow(Math.max(0, Math.min(1, o.ry)), 0.9) * 0.84;
+        const sway = Math.sin(now * 0.0016 + (o.rx * 5)) * 1.6;
+        const x = treeBox.cx + o.rx * treeBox.halfW * coneFactor + sway;
+        return { x, y };
       }
 
-      function spawnBurnParticles(x, y, intensity) {
-        const count = intensity > 0.5 ? 3 : 1;
-        for (let i = 0; i < count; i++) {
-          fireSparks.push({
-            x: x + (Math.random() - 0.5) * 12,
-            y: y + (Math.random() - 0.5) * 10,
-            vx: (Math.random() - 0.5) * 26,
-            vy: -(24 + Math.random() * 48),
-            life: 0,
-            maxLife: 0.45 + Math.random() * 0.65,
-            size: 1.2 + Math.random() * 2.8,
-            isSmoke: Math.random() < 0.38,
-          });
-        }
-      }
-
-      function drawBackground(time) {
-        const grad = ctx.createRadialGradient(
-          W * 0.5, H * 0.34, 10,
-          W * 0.5, H * 0.52, Math.max(W, H) * 0.88
-        );
-        grad.addColorStop(0, "#101218");
-        grad.addColorStop(0.45, "#07080c");
-        grad.addColorStop(1, "#020204");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-
-        // Soluk gece yıldızları
-        for (const s of bgStars) {
-          const twinkle = s.a * (0.65 + 0.35 * Math.sin(time * 1.4 + s.phase));
-          ctx.fillStyle = `rgba(210, 215, 230, ${twinkle.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Kül zemini ve sis tabakası
-        const groundY = tree.baseY + 8;
-        const groundGrad = ctx.createLinearGradient(0, groundY - 25, 0, H);
-        groundGrad.addColorStop(0, "rgba(8, 8, 12, 0)");
-        groundGrad.addColorStop(0.35, "rgba(11, 11, 15, 0.92)");
-        groundGrad.addColorStop(1, "#030305");
-        ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, groundY - 25, W, H - groundY + 25);
-
-        // Ağaç dibindeki kül tepeciği
-        ctx.fillStyle = "#08080b";
-        ctx.beginPath();
-        ctx.ellipse(tree.baseX, groundY + 4, tree.width * 0.52, 24, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const rim = ctx.createRadialGradient(
-          tree.baseX, groundY, 6,
-          tree.baseX, groundY + 6, tree.width * 0.48
-        );
-        rim.addColorStop(0, "rgba(65, 65, 76, 0.18)");
-        rim.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = rim;
-        ctx.beginPath();
-        ctx.ellipse(tree.baseX, groundY + 4, tree.width * 0.48, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      function drawBurnedTree(time) {
-        const topY = tree.baseY - tree.height;
-
-        // 1. Sipsiyah yanık gövde (rüzgarla eğilen bezier)
-        const tipWind = getWindOffset(0, time);
-        const midWind = getWindOffset(0.5, time);
-        const baseW = Math.max(10, tree.width * 0.055);
+      function drawOrnament(o, x, y, now) {
+        const pulse = 0.78 + Math.sin(now * 0.0028 + o.ry * 10) * 0.22;
+        const glowSize = 26 * pulse;
+        ctx.globalAlpha = 0.75 * pulse;
+        ctx.drawImage(ornamentGlowSprite, x - glowSize / 2, y - glowSize / 2, glowSize, glowSize);
+        ctx.globalAlpha = 1;
 
         ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(tree.baseX - baseW, tree.baseY + 8);
-        ctx.quadraticCurveTo(
-          tree.baseX + midWind - baseW * 0.42,
-          topY + tree.height * 0.5,
-          tree.baseX + tipWind - 1.5,
-          topY
-        );
-        ctx.lineTo(tree.baseX + tipWind + 1.5, topY);
-        ctx.quadraticCurveTo(
-          tree.baseX + midWind + baseW * 0.42,
-          topY + tree.height * 0.5,
-          tree.baseX + baseW,
-          tree.baseY + 8
-        );
-        ctx.closePath();
+        ctx.translate(x, y);
+        ctx.fillStyle = "#ff7c3a";
+        ctx.strokeStyle = "#ffd6b0";
+        ctx.lineWidth = 1;
 
-        const trunkGrad = ctx.createLinearGradient(tree.baseX - baseW, 0, tree.baseX + baseW, 0);
-        trunkGrad.addColorStop(0, "#14151b");
-        trunkGrad.addColorStop(0.35, "#070709");
-        trunkGrad.addColorStop(0.8, "#030304");
-        trunkGrad.addColorStop(1, "#181920");
-        ctx.fillStyle = trunkGrad;
-        ctx.fill();
-        ctx.restore();
-
-        // 2. Yanmış, kömürleşmiş dallar ve ince kül iğneleri (asla renklenmez)
-        ctx.lineCap = "round";
-        for (const b of branches) {
-          const y = topY + b.yNorm * tree.height;
-          const sway = getWindOffset(b.yNorm, time);
-          const localFlutter = Math.sin(time * 2.4 + b.phase) * (2.5 + (1 - b.yNorm) * 4);
-
-          const startX = tree.baseX + sway;
-          const endX = startX + b.dir * b.span * tree.width + localFlutter;
-          const endY = y + b.droop * tree.height + Math.abs(localFlutter) * 0.35;
-          const ctrlX = (startX + endX) * 0.5;
-          const ctrlY = y + b.droop * tree.height * 0.25;
-
-          // Ay ışığı kenar vurgusu (sadece koyu kül grisi)
-          ctx.strokeStyle = "rgba(95, 100, 118, 0.22)";
-          ctx.lineWidth = b.thickness + 1.2;
-          ctx.beginPath();
-          ctx.moveTo(startX, y - 0.7);
-          ctx.quadraticCurveTo(ctrlX, ctrlY - 0.7, endX, endY - 0.7);
-          ctx.stroke();
-
-          // Ana sipsiyah yanık dal
-          ctx.strokeStyle = "#060608";
-          ctx.lineWidth = b.thickness;
-          ctx.beginPath();
-          ctx.moveTo(startX, y);
-          ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
-          ctx.stroke();
-
-          // Alt yanık çatallar
-          for (const tw of b.twigs) {
-            const u = tw.frac;
-            const px = (1 - u) * (1 - u) * startX + 2 * (1 - u) * u * ctrlX + u * u * endX;
-            const py = (1 - u) * (1 - u) * y + 2 * (1 - u) * u * ctrlY + u * u * endY;
-            const tx = px + Math.cos(tw.angle) * tw.len * tree.width * b.dir * 0.75 + localFlutter * 0.4;
-            const ty = py + (0.04 + tw.droop) * tree.height * 0.65;
-
-            ctx.strokeStyle = "#09090c";
-            ctx.lineWidth = Math.max(1.1, b.thickness * 0.48);
+        switch (o.type) {
+          case "star": {
             ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(tx, ty);
-            ctx.stroke();
-          }
-
-          // Yanmış kırık iğne kümeleri
-          ctx.strokeStyle = "rgba(18, 18, 24, 0.9)";
-          ctx.lineWidth = 1.1;
-          for (const n of b.needles) {
-            const u = n.frac;
-            const px = (1 - u) * (1 - u) * startX + 2 * (1 - u) * u * ctrlX + u * u * endX;
-            const py = (1 - u) * (1 - u) * y + 2 * (1 - u) * u * ctrlY + u * u * endY;
-            const nx = px + Math.cos(n.ang) * n.len * b.dir;
-            const ny = py + Math.sin(n.ang) * n.len + n.side * 5;
-            ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(nx, ny);
-            ctx.stroke();
-          }
-        }
-      }
-
-      function drawOrnamentShape(type, r) {
-        ctx.beginPath();
-        if (type === "star") {
-          for (let i = 0; i < 10; i++) {
-            const rad = i % 2 === 0 ? r * 1.18 : r * 0.5;
-            const a = (Math.PI / 5) * i - Math.PI / 2;
-            const x = Math.cos(a) * rad;
-            const y = Math.sin(a) * rad;
-            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-          }
-          ctx.closePath();
-        } else if (type === "heart") {
-          ctx.moveTo(0, r * 0.9);
-          ctx.bezierCurveTo(-r * 1.35, r * 0.1, -r * 1.1, -r * 1.05, 0, -r * 0.35);
-          ctx.bezierCurveTo(r * 1.1, -r * 1.05, r * 1.35, r * 0.1, 0, r * 0.9);
-          ctx.closePath();
-        } else if (type === "bell") {
-          ctx.moveTo(-r * 0.85, r * 0.72);
-          ctx.quadraticCurveTo(-r * 0.7, -r * 0.85, 0, -r * 0.95);
-          ctx.quadraticCurveTo(r * 0.7, -r * 0.85, r * 0.85, r * 0.72);
-          ctx.closePath();
-        } else if (type === "tear") {
-          ctx.moveTo(0, -r * 1.15);
-          ctx.bezierCurveTo(r * 0.95, -r * 0.1, r * 0.95, r * 1.05, 0, r * 1.05);
-          ctx.bezierCurveTo(-r * 0.95, r * 1.05, -r * 0.95, -r * 0.1, 0, -r * 1.15);
-          ctx.closePath();
-        } else {
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
-        }
-      }
-
-      function getOrnamentColors(type) {
-        switch (type) {
-          case "star": return ["#f5d07a", "#9c6b1c"];
-          case "bell": return ["#e5c17d", "#7d5b20"];
-          case "heart": return ["#d94c5c", "#6b1522"];
-          case "tear": return ["#7cb8e8", "#234a6b"];
-          default: return ["#cf4a4a", "#5c1414"];
-        }
-      }
-
-      function drawOrnaments(time, dt) {
-        const topY = tree.baseY - tree.height;
-
-        for (const o of ornaments) {
-          // Yeni asılan süs: 0.7 sn temiz görünür -> 2.8 sn alev alıp yarısı yanar -> kalıcı yarı yanık
-          if (o.burnProgress < 1) {
-            o.animAge += dt;
-            if (o.animAge > 0.7) {
-              o.burnProgress = Math.min(1, (o.animAge - 0.7) / 2.8);
+            for (let i = 0; i < 8; i++) {
+              const r = i % 2 === 0 ? 6.5 : 2.6;
+              const a = (i * Math.PI) / 4;
+              if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+              else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
             }
-          }
-
-          const yNorm = Math.max(0.14, Math.min(0.86, o.ry));
-          const maxHalfWidth = (0.09 + Math.pow(yNorm, 0.92) * 0.44) * tree.width;
-          const sway = getWindOffset(yNorm, time);
-
-          const anchorX = tree.baseX + sway + o.rx * maxHalfWidth;
-          const anchorY = topY + yNorm * tree.height;
-          const swing = Math.sin(time * 2.1 + o.swingPhase) * 0.11;
-
-          const stringLen = 11;
-          const cx = anchorX + Math.sin(swing) * stringLen;
-          const cy = anchorY + Math.cos(swing) * stringLen + 8;
-
-          o.screenX = cx;
-          o.screenY = cy;
-
-          const r = Math.max(8.5, Math.min(12.5, W * 0.026));
-          const [colLight, colDark] = getOrnamentColors(o.type);
-          const isBurning = o.burnProgress > 0 && o.burnProgress < 1;
-
-          if (isBurning) {
-            spawnBurnParticles(cx + r * 0.15, cy - r * 0.1, 1 - Math.abs(o.burnProgress - 0.5) * 2);
-          }
-
-          // İp
-          ctx.strokeStyle = "rgba(130, 130, 145, 0.38)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(anchorX, anchorY);
-          ctx.lineTo(cx, cy - r * 0.85);
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(swing);
-
-          // Süs gövdesi (önce normal soluk renkli hal, ardından yarısı yanık maske)
-          drawOrnamentShape(o.type, r);
-          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, 1, 0, 0, r * 1.2);
-          g.addColorStop(0, colLight);
-          g.addColorStop(1, colDark);
-          ctx.fillStyle = g;
-          ctx.fill();
-
-          // Süsün sağ/alt yarısını kömürleştir (burnProgress 0 -> 1)
-          if (o.burnProgress > 0) {
-            ctx.save();
-            drawOrnamentShape(o.type, r);
-            ctx.clip();
-
-            // Yanma sınırı sağdan merkeze ilerler ve yarısında durur
-            const burnEdge = r * 1.2 - o.burnProgress * (r * 1.25);
-
-            // Aktif yanarken sıcak kor çizgisi, bittiğinde sönmüş kül kenarı
-            const burnGrad = ctx.createLinearGradient(burnEdge - 5, -r, burnEdge + r * 0.9, r);
-            burnGrad.addColorStop(0, "rgba(0,0,0,0)");
-            burnGrad.addColorStop(
-              0.24,
-              isBurning ? "rgba(255, 125, 35, 0.95)" : "rgba(120, 48, 22, 0.45)"
-            );
-            burnGrad.addColorStop(0.42, "#151212");
-            burnGrad.addColorStop(1, "#050507");
-
-            ctx.fillStyle = burnGrad;
-            ctx.fillRect(burnEdge - 6, -r * 1.4, r * 2.8, r * 2.8);
-
-            // Kül çatlak noktaları
-            ctx.fillStyle = "rgba(45, 45, 52, 0.35)";
-            ctx.fillRect(burnEdge + 3, -r * 0.3, 2.5, 2.5);
-            ctx.fillRect(burnEdge + 5, r * 0.25, 2, 2);
-            ctx.restore();
-          }
-
-          // Aktif yanma anında hafif alev parıltısı
-          if (isBurning) {
-            const flicker = 0.7 + Math.random() * 0.5;
-            const fg = ctx.createRadialGradient(2, -2, 1, 2, -2, r * 1.65 * flicker);
-            fg.addColorStop(0, "rgba(255, 180, 70, 0.85)");
-            fg.addColorStop(0.45, "rgba(235, 85, 20, 0.45)");
-            fg.addColorStop(1, "rgba(235, 85, 20, 0)");
-            ctx.fillStyle = fg;
-            ctx.beginPath();
-            ctx.arc(2, -2, r * 1.65 * flicker, 0, Math.PI * 2);
+            ctx.closePath();
             ctx.fill();
+            break;
           }
-
-          // İnce dış kontur
-          drawOrnamentShape(o.type, r);
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-
-          ctx.restore();
-
-          // Süsün altında yanık efektli isim
-          const labelY = cy + r + 13;
-          ctx.save();
-          ctx.font = "600 10.5px 'Inter', sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-
-          const displayName = o.name.length > 14 ? o.name.slice(0, 13) + "…" : o.name;
-
-          // Yanık duman gölgesi
-          ctx.shadowColor = isBurning
-            ? "rgba(255, 110, 35, 0.85)"
-            : "rgba(0, 0, 0, 0.95)";
-          ctx.shadowBlur = isBurning ? 8 : 5;
-
-          // Kömürleşmiş yazı gradyanı
-          const textGrad = ctx.createLinearGradient(cx - 24, labelY - 5, cx + 24, labelY + 5);
-          if (o.burnProgress < 0.3) {
-            textGrad.addColorStop(0, "#e4e4e7");
-            textGrad.addColorStop(1, "#a1a1aa");
-          } else {
-            textGrad.addColorStop(0, "#a8a29e");
-            textGrad.addColorStop(0.55, "#6b5e58");
-            textGrad.addColorStop(1, "#2c2523");
+          case "heart": {
+            ctx.beginPath();
+            ctx.moveTo(0, 4.5);
+            ctx.bezierCurveTo(-6.5, 0, -6.5, -5.5, 0, -2);
+            ctx.bezierCurveTo(6.5, -5.5, 6.5, 0, 0, 4.5);
+            ctx.fill();
+            break;
           }
-
-          ctx.fillStyle = textGrad;
-          ctx.fillText(displayName, cx, labelY);
-
-          // Hafif kor kenarı
-          if (o.burnProgress >= 0.3) {
-            ctx.shadowBlur = 0;
-            ctx.strokeStyle = isBurning
-              ? "rgba(255, 135, 50, 0.55)"
-              : "rgba(170, 75, 35, 0.2)";
-            ctx.lineWidth = 0.45;
-            ctx.strokeText(displayName, cx, labelY);
+          case "bell": {
+            ctx.beginPath();
+            ctx.moveTo(0, -5.5);
+            ctx.lineTo(5, 4);
+            ctx.lineTo(-5, 4);
+            ctx.closePath();
+            ctx.fill();
+            break;
           }
-          ctx.restore();
+          case "tear": {
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(4.5, 0);
+            ctx.lineTo(0, 6);
+            ctx.lineTo(-4.5, 0);
+            ctx.closePath();
+            ctx.fill();
+            break;
+          }
+          default: {
+            ctx.beginPath();
+            ctx.arc(0, 0, 4.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
         }
+        ctx.restore();
       }
 
-      function drawParticles(time, dt) {
-        // Kül ve soğuk kar taneleri
-        for (const p of ashParticles) {
-          p.y += p.vy * dt;
-          p.x += (p.vx + Math.sin(time * 0.9 + p.phase) * 14) * dt;
-
-          if (p.y > H + 10) {
-            p.y = -10;
-            p.x = Math.random() * W;
-          }
-          if (p.x < -10) p.x = W + 10;
-          if (p.x > W + 10) p.x = -10;
-
-          if (p.ember) {
-            ctx.fillStyle = `rgba(210, 88, 36, ${(p.alpha * 0.65).toFixed(3)})`;
-          } else {
-            ctx.fillStyle = `rgba(175, 180, 195, ${p.alpha.toFixed(3)})`;
-          }
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Süs yanarken çıkan kıvılcım ve duman
-        for (let i = fireSparks.length - 1; i >= 0; i--) {
-          const s = fireSparks[i];
-          s.life += dt;
-          if (s.life >= s.maxLife) {
-            fireSparks.splice(i, 1);
-            continue;
-          }
-          const k = 1 - s.life / s.maxLife;
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-
-          if (s.isSmoke) {
-            ctx.fillStyle = `rgba(90, 90, 100, ${(k * 0.32).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.size * (2.2 - k), 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            ctx.fillStyle = `rgba(255, ${Math.floor(110 + k * 120)}, 35, ${(k * 0.9).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.size * k, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      let lastTs = performance.now();
+      // --- ANA ANİMASYON DÖNGÜSÜ ---
       function frame(now) {
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-        const time = now / 1000;
+        if (!document.hidden) {
+          // 1. Önbelleğe alınmış ağaç + arkaplan (tek işlem)
+          ctx.drawImage(treeLayer, 0, 0, W, H);
 
-        drawBackground(time);
-        drawBurnedTree(time);
-        drawOrnaments(time, dt);
-        drawParticles(time, dt);
+          // 2. Hafif yükselen duman
+          for (let i = 0; i < smokeParticles.length; i++) {
+            const s = smokeParticles[i];
+            s.y += s.vy;
+            s.x += Math.sin(now * 0.0005 + s.phase) * 0.18;
+            if (s.y < treeBox.top - 70) {
+              s.y = treeBox.bottom - 10;
+              s.x = treeBox.cx + (Math.random() - 0.5) * treeBox.halfW * 0.7;
+            }
+            ctx.drawImage(smokeSprite, s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+          }
 
+          // 3. Gövde & dallardaki sönmeyen köz noktaları
+          for (let i = 0; i < smolderPoints.length; i++) {
+            const sp = smolderPoints[i];
+            const alpha = 0.25 + (Math.sin(now * 0.0022 + sp.phase) * 0.5 + 0.5) * 0.6;
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(emberSprite, sp.x - sp.size / 2, sp.y - sp.size / 2, sp.size, sp.size);
+          }
+          ctx.globalAlpha = 1;
+
+          // 4. Süsler / Notlar
+          for (let i = 0; i < ornaments.length; i++) {
+            const o = ornaments[i];
+            const pos = getOrnamentPos(o, now);
+            drawOrnament(o, pos.x, pos.y, now);
+          }
+
+          // 5. Yükselen kıvılcımlar
+          for (let i = 0; i < emberParticles.length; i++) {
+            const e = emberParticles[i];
+            e.y += e.vy;
+            e.x += Math.sin(now * 0.002 + e.phase) * 0.35;
+            if (e.y < treeBox.top - 30) {
+              e.y = treeBox.bottom - Math.random() * 60;
+              e.x = treeBox.cx + (Math.random() - 0.5) * treeBox.halfW * 1.4;
+            }
+            ctx.globalAlpha = 0.45 + Math.sin(now * 0.004 + e.phase) * 0.35;
+            ctx.drawImage(emberSprite, e.x - e.size / 2, e.y - e.size / 2, e.size, e.size);
+          }
+          ctx.globalAlpha = 1;
+
+          // 6. Düşen küller
+          for (let i = 0; i < ashParticles.length; i++) {
+            const a = ashParticles[i];
+            a.y += a.vy;
+            a.x += a.vx + Math.sin(now * 0.001 + a.phase) * 0.22;
+            if (a.y > H + 6) {
+              a.y = -6;
+              a.x = Math.random() * W;
+            }
+            ctx.fillStyle = `rgba(185, 182, 180, ${a.a})`;
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
         requestAnimationFrame(frame);
       }
+      requestAnimationFrame(frame);
 
-      // ---------- ETKİLEŞİM & MODALLAR ----------
-      const addModal = document.getElementById("addModal");
-      const viewModal = document.getElementById("viewModal");
-      const form = document.getElementById("ornamentForm");
-      const inputName = document.getElementById("inputName");
-      const inputDate = document.getElementById("inputDate");
-      const inputNote = document.getElementById("inputNote");
-      const submitBtn = document.getElementById("submitBtn");
-
-      let selectedType = "orb";
-      inputDate.value = new Date().toISOString().slice(0, 10);
-
-      document.querySelectorAll(".orn-opt").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".orn-opt").forEach((b) => b.classList.remove("selected"));
-          btn.classList.add("selected");
-          selectedType = btn.dataset.type;
-        });
-      });
-
-      document.getElementById("openModalBtn").addEventListener("click", () => {
-        addModal.classList.add("open");
-      });
-
-      document.getElementById("closeAddModal").addEventListener("click", () => {
-        addModal.classList.remove("open");
-      });
-
-      document.getElementById("closeViewModal").addEventListener("click", () => {
-        viewModal.classList.remove("open");
-      });
-
-      [addModal, viewModal].forEach((m) => {
-        m.addEventListener("click", (e) => {
-          if (e.target === m) m.classList.remove("open");
-        });
-      });
-
-      // Süs tıklama -> Notu göster
-      const typeLabels = {
-        orb: "🔴 Küre",
-        star: "⭐ Yıldız",
-        bell: "🔔 Çan",
-        heart: "❤️ Kalp",
-        tear: "💧 Damla",
-      };
-
+      // --- SÜSE TIKLAYINCA NOTU AÇ ---
       canvas.addEventListener("click", (e) => {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
+        const now = performance.now();
 
         let closest = null;
-        let minDist = 28;
+        let minDist = 26;
         for (const o of ornaments) {
-          const d = Math.hypot(mx - o.screenX, my - o.screenY);
+          const p = getOrnamentPos(o, now);
+          const d = Math.hypot(p.x - mx, p.y - my);
           if (d < minDist) {
             minDist = d;
             closest = o;
           }
         }
-
         if (closest) {
-          document.getElementById("viewName").textContent = closest.name;
-          document.getElementById("viewDate").textContent = closest.date || "";
-          document.getElementById("viewType").textContent = typeLabels[closest.type] || "Süs";
-          document.getElementById("viewNote").textContent = closest.note;
-          viewModal.classList.add("open");
+          viewName.textContent = closest.name || "Anonim";
+          viewDate.textContent = closest.date || "";
+          viewNote.textContent = closest.note || "";
+          viewOverlay.classList.add("open");
         }
       });
 
-      // Yeni süs ekleme
-      form.addEventListener("submit", async (e) => {
+      // --- API YARDIMCISI (8 sn zaman aşımı - ASLA DONMAZ) ---
+      async function apiRequest(path, method = "GET", payload = null) {
+        if (!SERVER_URL || !API_SECRET_KEY) {
+          throw new Error("config.js içinde SERVER_URL veya API_SECRET_KEY eksik.");
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8500);
+
+        try {
+          const res = await fetch(`${SERVER_URL}${path}`, {
+            method,
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-key": API_SECRET_KEY
+            },
+            body: payload ? JSON.stringify(payload) : undefined,
+            signal: controller.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || `Sunucu hatası (${res.status})`);
+          }
+          return data;
+        } catch (err) {
+          if (err.name === "AbortError") {
+            throw new Error("Sunucu yanıt vermedi (Firebase URL bölgesi yanlış olabilir).");
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function loadInitialData() {
+        try {
+          const alreadyVisited = sessionStorage.getItem("menex_visited");
+          const visitRes = await apiRequest("/api/visit", alreadyVisited ? "GET" : "POST");
+          if (typeof visitRes.visitors === "number") {
+            visitorCountEl.textContent = visitRes.visitors;
+            sessionStorage.setItem("menex_visited", "1");
+          }
+        } catch (err) {
+          showToast(err.message, 5000);
+        }
+
+        try {
+          const ornRes = await apiRequest("/api/ornaments", "GET");
+          if (Array.isArray(ornRes.ornaments)) {
+            ornaments = ornRes.ornaments;
+          }
+        } catch (_) {}
+      }
+
+      loadInitialData();
+
+      // 20 saniyede bir sessiz güncelleme
+      setInterval(async () => {
+        if (document.hidden) return;
+        try {
+          const [v, o] = await Promise.all([
+            apiRequest("/api/visit", "GET"),
+            apiRequest("/api/ornaments", "GET")
+          ]);
+          if (typeof v.visitors === "number") visitorCountEl.textContent = v.visitors;
+          if (Array.isArray(o.ornaments)) ornaments = o.ornaments;
+        } catch (_) {}
+      }, 20000);
+
+      // --- MODAL KONTROLLERİ ---
+      openAddBtn.addEventListener("click", () => {
+        formError.classList.remove("show");
+        addOverlay.classList.add("open");
+      });
+      closeAddBtn.addEventListener("click", () => addOverlay.classList.remove("open"));
+      closeViewBtn.addEventListener("click", () => viewOverlay.classList.remove("open"));
+
+      addOverlay.addEventListener("click", (e) => { if (e.target === addOverlay) addOverlay.classList.remove("open"); });
+      viewOverlay.addEventListener("click", (e) => { if (e.target === viewOverlay) viewOverlay.classList.remove("open"); });
+
+      typeSelector.addEventListener("click", (e) => {
+        const btn = e.target.closest(".type-btn");
+        if (!btn) return;
+        typeSelector.querySelectorAll(".type-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedType = btn.dataset.type;
+      });
+
+      addForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const name = inputName.value.trim();
-        const note = inputNote.value.trim();
-        const date = inputDate.value.trim();
+        formError.classList.remove("show");
+
+        const name = nameInput.value.trim();
+        const note = noteInput.value.trim();
         if (!name || !note) return;
 
         submitBtn.disabled = true;
+        submitBtn.textContent = "Asılıyor...";
 
-        // Ağaç dalları üzerinde rastgele ama dengeli konum
-        const ry = Number((0.18 + Math.random() * 0.65).toFixed(3));
-        const rx = Number(((Math.random() * 1.5 - 0.75)).toFixed(3));
+        const nowDate = new Date().toLocaleDateString("tr-TR", {
+          day: "2-digit", month: "2-digit", year: "numeric"
+        });
 
-        const payload = { name, note, date, type: selectedType, rx, ry };
+        const ry = Number((0.18 + Math.random() * 0.68).toFixed(3));
+        const rx = Number(((Math.random() * 1.5) - 0.75).toFixed(3));
 
-        let saved = null;
-        if (api && api.isConfigured()) {
-          try {
-            saved = await api.addOrnament(payload);
-          } catch {}
+        try {
+          const res = await apiRequest("/api/ornaments", "POST", {
+            name,
+            note,
+            date: nowDate,
+            type: selectedType,
+            rx,
+            ry
+          });
+          if (res.ornament) {
+            ornaments.push(res.ornament);
+          }
+          addForm.reset();
+          addOverlay.classList.remove("open");
+          showToast("İzin ağaca bırakıldı.");
+        } catch (err) {
+          formError.textContent = err.message || "Not eklenemedi.";
+          formError.classList.add("show");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Ağaca As";
         }
-
-        if (!saved) {
-          saved = { id: "local_" + Date.now() + "_" + Math.random(), ...payload };
-          const localList = loadLocalOrnaments();
-          localList.push(saved);
-          saveLocalOrnaments(localList);
-        }
-
-        mergeOrnaments([saved], true);
-        inputNote.value = "";
-        submitBtn.disabled = false;
-        addModal.classList.remove("open");
       });
-
-      initData();
-      requestAnimationFrame(frame);
     })();
   </script>
 </body>
