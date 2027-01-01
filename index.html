@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#050506" />
+  <meta name="theme-color" content="#040405" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>MENEX — Yanık Ağaç</title>
@@ -16,18 +16,13 @@
 
   <style>
     :root {
-      --bg-void: #040405;
-      --bg-ash: #0c0b0b;
-      --glass: rgba(14, 13, 14, 0.72);
-      --glass-strong: rgba(12, 11, 12, 0.9);
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --border-bright: rgba(255, 255, 255, 0.16);
+      --bg-void: #030304;
       --ember: #e06d2b;
-      --ember-bright: #ff944d;
-      --ember-glow: rgba(224, 109, 43, 0.32);
-      --text-main: #ebe5df;
-      --text-muted: #938b85;
-      --text-dim: #5e5752;
+      --ember-bright: #ff9852;
+      --ember-glow: rgba(224, 109, 43, 0.36);
+      --text-main: #eee8e2;
+      --text-muted: #988f88;
+      --text-dim: #615953;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -50,7 +45,7 @@
       touch-action: none;
     }
 
-    /* Arka plan sahne */
+    /* Ana Sahne (Agac, Kureler, Atmosfer) */
     #scene {
       position: fixed;
       inset: 0;
@@ -63,18 +58,43 @@
     #scene:active { cursor: grabbing; }
     #scene.picking { cursor: crosshair; }
 
-    /* Sinematik vinyet & hafif duman katmani */
+    /* Sinematik Vinyet */
     .vignette {
       position: fixed;
       inset: 0;
       z-index: 2;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 50% 42%, transparent 32%, rgba(0, 0, 0, 0.72) 100%),
-        linear-gradient(to bottom, rgba(4, 4, 5, 0.78) 0%, transparent 18%, transparent 78%, rgba(4, 4, 5, 0.88) 100%);
+        radial-gradient(ellipse at 50% 42%, transparent 30%, rgba(0, 0, 0, 0.78) 100%),
+        linear-gradient(to bottom, rgba(3, 3, 4, 0.82) 0%, transparent 18%, transparent 78%, rgba(3, 3, 4, 0.9) 100%);
     }
 
-    /* Ust Baslik + Canli Sayac + Ses Kontrolu */
+    /* On Plan 3D Katmani (Karakter + Toz/Kor Efektleri — Dock'un ustunde cizilir) */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Karakter Tiklama Alani */
+    #charHitbox {
+      position: fixed;
+      z-index: 26;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      border-radius: 28px;
+    }
+    #charHitbox.disabled {
+      pointer-events: none;
+    }
+
+    /* Ust Bar */
     .top-bar {
       position: fixed;
       top: 0;
@@ -105,12 +125,12 @@
       font-family: 'Cinzel', serif;
       font-size: clamp(20px, 5vw, 27px);
       font-weight: 600;
-      letter-spacing: 0.42em;
-      padding-left: 0.42em;
-      background: linear-gradient(180deg, #f3ede7 0%, #a99f97 65%, #655d57 100%);
+      letter-spacing: 0.44em;
+      padding-left: 0.44em;
+      background: linear-gradient(180deg, #faf5f0 0%, #b5aaa2 62%, #685f59 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 14px rgba(224, 109, 43, 0.16));
+      filter: drop-shadow(0 2px 16px rgba(224, 109, 43, 0.22));
       line-height: 1;
     }
 
@@ -120,16 +140,15 @@
       gap: 8px;
       padding: 5px 14px 5px 11px;
       border-radius: 999px;
-      background: rgba(15, 13, 14, 0.76);
+      background: rgba(14, 12, 13, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 8px 24px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+        0 8px 24px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       font-size: 12px;
       color: var(--text-muted);
-      letter-spacing: 0.04em;
     }
 
     .ember-dot {
@@ -137,13 +156,13 @@
       height: 7px;
       border-radius: 50%;
       background: var(--ember-bright);
-      box-shadow: 0 0 8px var(--ember), 0 0 16px var(--ember-glow);
-      animation: emberPulse 2.4s ease-in-out infinite;
+      box-shadow: 0 0 8px var(--ember), 0 0 18px var(--ember-glow);
+      animation: emberPulse 2.3s ease-in-out infinite;
     }
 
     @keyframes emberPulse {
-      0%, 100% { opacity: 0.55; transform: scale(0.92); }
-      50% { opacity: 1; transform: scale(1.18); }
+      0%, 100% { opacity: 0.52; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.22); }
     }
 
     #visitorCount {
@@ -170,7 +189,7 @@
       height: 44px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.11);
-      background: linear-gradient(180deg, rgba(28, 25, 26, 0.85) 0%, rgba(12, 11, 12, 0.9) 100%);
+      background: linear-gradient(180deg, rgba(28, 25, 26, 0.86) 0%, rgba(11, 10, 11, 0.92) 100%);
       color: var(--text-main);
       display: inline-flex;
       align-items: center;
@@ -178,26 +197,23 @@
       cursor: pointer;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 10px 24px rgba(0, 0, 0, 0.6);
+        0 10px 26px rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .icon-btn:hover {
-      border-color: rgba(224, 109, 43, 0.45);
+      border-color: rgba(224, 109, 43, 0.48);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        0 10px 26px rgba(0, 0, 0, 0.65),
-        0 0 18px rgba(224, 109, 43, 0.18);
+        0 10px 28px rgba(0, 0, 0, 0.7),
+        0 0 20px rgba(224, 109, 43, 0.2);
     }
 
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
-
+    .icon-btn:active { transform: scale(0.92); }
     .icon-btn.playing {
-      border-color: rgba(224, 109, 43, 0.48);
+      border-color: rgba(224, 109, 43, 0.5);
       color: var(--ember-bright);
     }
 
@@ -213,7 +229,7 @@
     .eq-bars span {
       width: 2.5px;
       border-radius: 2px;
-      background: linear-gradient(to top, var(--ember), #ffd1ad);
+      background: linear-gradient(to top, var(--ember), #ffd7b8);
       animation: eqBounce 0.9s ease-in-out infinite;
     }
     .eq-bars span:nth-child(1) { height: 7px; animation-delay: 0s; }
@@ -222,7 +238,7 @@
     .eq-bars span:nth-child(4) { height: 12px; animation-delay: 0.12s; }
 
     @keyframes eqBounce {
-      0%, 100% { transform: scaleY(0.35); }
+      0%, 100% { transform: scaleY(0.32); }
       50% { transform: scaleY(1); }
     }
 
@@ -232,12 +248,12 @@
       right: 0;
       white-space: nowrap;
       font-size: 11px;
-      color: #d9cfc7;
-      background: rgba(16, 13, 13, 0.92);
-      border: 1px solid rgba(224, 109, 43, 0.35);
+      color: #dcd2ca;
+      background: rgba(16, 13, 13, 0.94);
+      border: 1px solid rgba(224, 109, 43, 0.38);
       padding: 6px 10px;
       border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
       opacity: 0;
       transform: translateY(-4px);
       pointer-events: none;
@@ -248,21 +264,21 @@
       transform: translateY(0);
     }
 
-    /* Yer secme ust bandi */
+    /* Dal Secim Bandi */
     .pick-banner {
       position: fixed;
       top: calc(92px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      z-index: 25;
+      z-index: 30;
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 9px 14px 9px 16px;
       border-radius: 999px;
-      background: rgba(18, 13, 12, 0.92);
-      border: 1px solid rgba(224, 109, 43, 0.45);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 24px rgba(224, 109, 43, 0.2);
+      background: rgba(18, 13, 12, 0.94);
+      border: 1px solid rgba(224, 109, 43, 0.48);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), 0 0 24px rgba(224, 109, 43, 0.22);
       backdrop-filter: blur(16px);
       font-size: 12.5px;
       color: #f0e4da;
@@ -278,7 +294,7 @@
     }
     .pick-cancel {
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text-main);
       border-radius: 999px;
       padding: 4px 10px;
@@ -286,7 +302,7 @@
       cursor: pointer;
     }
 
-    /* Alt Profesyonel Kontrol Paneli */
+    /* Alt Kontrol Paneli (Obsidian Cam) */
     .bottom-dock {
       position: fixed;
       left: 50%;
@@ -298,13 +314,13 @@
       gap: 10px;
       padding: 8px;
       border-radius: 22px;
-      background: linear-gradient(180deg, rgba(20, 18, 19, 0.82) 0%, rgba(10, 9, 10, 0.92) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(180deg, rgba(22, 19, 20, 0.84) 0%, rgba(9, 8, 9, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        0 20px 50px rgba(0, 0, 0, 0.82);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+        inset 0 1px 0 rgba(255, 255, 255, 0.11),
+        0 20px 52px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       max-width: calc(100vw - 24px);
     }
 
@@ -314,7 +330,7 @@
       padding: 0 16px;
       border-radius: 15px;
       border: 1px solid rgba(255, 255, 255, 0.09);
-      background: linear-gradient(180deg, rgba(32, 29, 30, 0.88) 0%, rgba(17, 15, 16, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(34, 30, 31, 0.9) 0%, rgba(16, 14, 15, 0.97) 100%);
       color: var(--text-main);
       font-family: inherit;
       font-size: 13px;
@@ -328,29 +344,25 @@
       white-space: nowrap;
       overflow: hidden;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.11),
-        0 6px 18px rgba(0, 0, 0, 0.45);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 18px rgba(0, 0, 0, 0.48);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .dock-btn:hover {
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.22);
       transform: translateY(-1px);
     }
+    .dock-btn:active { transform: scale(0.95); }
 
-    .dock-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Ana CTA: Kure As */
     .dock-btn.primary {
       padding: 0 22px;
-      border: 1px solid rgba(224, 109, 43, 0.52);
-      background: linear-gradient(180deg, rgba(72, 34, 18, 0.92) 0%, rgba(30, 14, 9, 0.98) 100%);
-      color: #fff2e8;
+      border: 1px solid rgba(224, 109, 43, 0.54);
+      background: linear-gradient(180deg, rgba(76, 35, 18, 0.94) 0%, rgba(30, 14, 9, 0.98) 100%);
+      color: #fff3ea;
       box-shadow:
-        inset 0 1px 0 rgba(255, 188, 138, 0.28),
-        0 8px 26px rgba(224, 109, 43, 0.24),
+        inset 0 1px 0 rgba(255, 192, 142, 0.3),
+        0 8px 28px rgba(224, 109, 43, 0.26),
         0 4px 12px rgba(0, 0, 0, 0.6);
     }
 
@@ -358,7 +370,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(255, 178, 124, 0.18) 50%, transparent 80%);
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 184, 130, 0.2) 50%, transparent 80%);
       transform: translateX(-130%);
       animation: sheenSweep 4.8s ease-in-out infinite;
     }
@@ -368,11 +380,15 @@
       100% { transform: translateX(130%); }
     }
 
-    .dock-btn.primary:hover {
-      border-color: rgba(255, 148, 77, 0.78);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 200, 160, 0.36),
-        0 10px 30px rgba(224, 109, 43, 0.34);
+    /* Karakter Kure As dugmesine konunca yaylanma efekti */
+    .dock-btn.char-landed {
+      animation: btnSquash 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes btnSquash {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(3px) scale(1.03, 0.94); box-shadow: 0 0 32px rgba(255, 148, 77, 0.55); }
+      65% { transform: translateY(-1px) scale(0.99, 1.02); }
+      100% { transform: translateY(0) scale(1); }
     }
 
     .dock-btn.icon-only {
@@ -387,7 +403,7 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       color: #d7cec7;
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     /* Modallar */
@@ -395,9 +411,9 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(2, 2, 3, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(2, 2, 3, 0.74);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -423,7 +439,7 @@
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.1),
         0 28px 80px rgba(0, 0, 0, 0.88),
-        0 0 40px rgba(224, 109, 43, 0.08);
+        0 0 42px rgba(224, 109, 43, 0.09);
       padding: 22px;
       transform: translateY(16px) scale(0.97);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -463,11 +479,10 @@
     }
     .close-btn:hover {
       color: var(--text-main);
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.24);
       background: rgba(255, 255, 255, 0.08);
     }
 
-    /* Sekil Secici */
     .field-label {
       display: flex;
       justify-content: space-between;
@@ -500,28 +515,21 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-
-    .shape-opt:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-      color: var(--text-main);
-    }
-
+    .shape-opt:hover { border-color: rgba(255, 255, 255, 0.18); color: var(--text-main); }
     .shape-opt.active {
-      border-color: rgba(224, 109, 43, 0.65);
-      background: rgba(224, 109, 43, 0.14);
+      border-color: rgba(224, 109, 43, 0.68);
+      background: rgba(224, 109, 43, 0.15);
       color: #ffd8bd;
-      box-shadow: 0 0 18px rgba(224, 109, 43, 0.16);
+      box-shadow: 0 0 18px rgba(224, 109, 43, 0.18);
     }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
+    .form-group { margin-bottom: 14px; }
 
     .input-field {
       width: 100%;
       border-radius: 13px;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(6, 5, 6, 0.82);
+      background: rgba(6, 5, 6, 0.84);
       color: var(--text-main);
       font-family: inherit;
       font-size: 14px;
@@ -529,17 +537,11 @@
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
     .input-field:focus {
-      border-color: rgba(224, 109, 43, 0.6);
-      box-shadow: 0 0 0 3px rgba(224, 109, 43, 0.14);
+      border-color: rgba(224, 109, 43, 0.62);
+      box-shadow: 0 0 0 3px rgba(224, 109, 43, 0.15);
     }
-
-    textarea.input-field {
-      resize: none;
-      min-height: 92px;
-      line-height: 1.5;
-    }
+    textarea.input-field { resize: none; min-height: 92px; line-height: 1.5; }
 
     .coord-row {
       display: flex;
@@ -558,7 +560,7 @@
     .ghost-btn {
       padding: 7px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(224, 109, 43, 0.35);
+      border: 1px solid rgba(224, 109, 43, 0.36);
       background: rgba(224, 109, 43, 0.1);
       color: #ffbd8d;
       font-size: 11.5px;
@@ -566,10 +568,7 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .ghost-btn:hover {
-      background: rgba(224, 109, 43, 0.2);
-      border-color: rgba(224, 109, 43, 0.65);
-    }
+    .ghost-btn:hover { background: rgba(224, 109, 43, 0.22); border-color: rgba(224, 109, 43, 0.68); }
 
     .submit-btn {
       width: 100%;
@@ -592,7 +591,6 @@
     .submit-btn:active { transform: scale(0.98); }
     .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Ani Okuma Karti */
     .note-meta {
       display: flex;
       align-items: center;
@@ -602,18 +600,8 @@
       padding-bottom: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
-
-    .note-author {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .note-date {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+    .note-author { font-size: 16px; font-weight: 600; color: var(--text-main); }
+    .note-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
 
     .note-body {
       font-size: 14.5px;
@@ -628,13 +616,7 @@
       margin-bottom: 16px;
     }
 
-    .note-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
+    .note-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .nav-pill {
       flex: 1;
       height: 40px;
@@ -647,12 +629,8 @@
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .nav-pill:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
+    .nav-pill:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.22); }
 
-    /* Anilar Listesi */
     .memories-list {
       display: flex;
       flex-direction: column;
@@ -672,12 +650,10 @@
       text-align: left;
       width: 100%;
     }
-
     .memory-item:hover {
       border-color: rgba(224, 109, 43, 0.42);
       background: rgba(224, 109, 43, 0.08);
     }
-
     .memory-item-top {
       display: flex;
       justify-content: space-between;
@@ -685,19 +661,8 @@
       margin-bottom: 5px;
       gap: 8px;
     }
-
-    .memory-item-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .memory-item-date {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      color: var(--text-dim);
-    }
-
+    .memory-item-name { font-size: 13.5px; font-weight: 600; color: var(--text-main); }
+    .memory-item-date { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-dim); }
     .memory-item-text {
       font-size: 12.5px;
       color: var(--text-muted);
@@ -716,20 +681,19 @@
       line-height: 1.6;
     }
 
-    /* Bildirim (Toast) */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(84px + var(--safe-bottom));
+      bottom: calc(90px + var(--safe-bottom));
       transform: translateX(-50%) translateY(12px);
       z-index: 60;
       padding: 10px 16px;
       border-radius: 12px;
       background: rgba(18, 15, 14, 0.94);
-      border: 1px solid rgba(224, 109, 43, 0.42);
+      border: 1px solid rgba(224, 109, 43, 0.44);
       color: #f4ebe4;
       font-size: 12.5px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
@@ -750,6 +714,10 @@
 <body>
   <canvas id="scene"></canvas>
   <div class="vignette"></div>
+
+  <!-- On Plan 3D Katmani (Karakter + Toz/Duman Patlamasi) -->
+  <canvas id="fxCanvas"></canvas>
+  <button id="charHitbox" type="button" aria-label="Karakterle etkileşime geç"></button>
 
   <!-- Arka Plan Muzigi (GitHub RAW) -->
   <audio id="bgAudio" loop preload="auto" playsinline>
@@ -941,13 +909,17 @@
       }
 
       // ==========================================
-      // 2. DOM REFERANSLARI & DURUM
+      // 2. DOM REFERANSLARI
       // ==========================================
       const canvas = document.getElementById("scene");
       const ctx = canvas.getContext("2d", { alpha: false });
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      const charHitbox = document.getElementById("charHitbox");
 
       const visitorCountEl = document.getElementById("visitorCount");
       const ornamentCountEl = document.getElementById("ornamentCount");
+      const openAddBtn = document.getElementById("openAddBtn");
       const audioEl = document.getElementById("bgAudio");
       const audioBtn = document.getElementById("audioBtn");
       const audioHint = document.getElementById("audioHint");
@@ -975,24 +947,26 @@
       let W = 0, H = 0, DPR = 1;
       let treeScale = 1, treeRootX = 0, treeRootY = 0;
 
+      // 3D Parallax ofseti (fare/dokunus ile hafif derinlik kaymasi)
+      let camTargetX = 0, camTargetY = 0, camX = 0, camY = 0;
+
       let ornaments = [];
       let displayedVisitors = 0;
       let targetVisitors = 0;
       let selectedType = "orb";
-      let pendingCoord = null; // { rx, ry }
+      let pendingCoord = null;
       let pickMode = false;
       let activeViewIndex = 0;
       let hoveredOrnamentId = null;
       let highlightedOrbId = null;
       let highlightUntil = 0;
 
-      // Ruzgar ve dokunmatik etkilesim
       let manualWindImpulse = 0;
+      let branchImpactImpulse = 0;
       let pointerDown = false;
       let pointerMoved = false;
       let downX = 0, downY = 0, lastX = 0, lastY = 0;
 
-      // Toast yardimcisi
       let toastTimer = null;
       function showToast(msg) {
         toastEl.textContent = msg;
@@ -1015,9 +989,7 @@
         const step = (now) => {
           const p = Math.min(1, (now - start) / 1600);
           audioEl.volume = 0.02 + (TARGET_VOLUME - 0.02) * p;
-          if (p < 1 && !audioEl.paused) {
-            audioFadeRaf = requestAnimationFrame(step);
-          }
+          if (p < 1 && !audioEl.paused) audioFadeRaf = requestAnimationFrame(step);
         };
         audioFadeRaf = requestAnimationFrame(step);
       }
@@ -1025,9 +997,7 @@
       function syncAudioUI() {
         const playing = !audioEl.paused && !audioEl.muted;
         audioBtn.classList.toggle("playing", playing);
-        if (playing) {
-          audioHint.classList.remove("visible");
-        }
+        if (playing) audioHint.classList.remove("visible");
       }
 
       async function tryAutoPlay(fromGesture = false) {
@@ -1041,20 +1011,15 @@
           return true;
         } catch {
           syncAudioUI();
-          if (!userMuted) {
-            audioHint.classList.add("visible");
-          }
+          if (!userMuted) audioHint.classList.add("visible");
           return false;
         }
       }
 
       function unlockAudioOnGesture() {
         if (userMuted) return;
-        if (audioEl.paused) {
-          tryAutoPlay(true);
-        } else {
-          detachUnlockListeners();
-        }
+        if (audioEl.paused) tryAutoPlay(true);
+        else detachUnlockListeners();
       }
 
       function attachUnlockListeners() {
@@ -1084,14 +1049,12 @@
 
       audioEl.addEventListener("play", syncAudioUI);
       audioEl.addEventListener("pause", syncAudioUI);
-
-      // Sayfa acildiginda sesi hemen dene, engellenirse ilk dokunusta aninda ac
       attachUnlockListeners();
       window.addEventListener("load", () => tryAutoPlay(false));
       setTimeout(() => tryAutoPlay(false), 350);
 
       // ==========================================
-      // 4. DETERMINISTIK YANIK AGAC ISKELETI
+      // 4. DETERMINISTIK 3D DERINLIKLI YANIK AGAC
       // ==========================================
       function mulberry32(seed) {
         return function () {
@@ -1105,7 +1068,9 @@
       const branches = [];
       const roots = [];
       const emberNodes = [];
-      const dormantAnchors = []; // Henuz not asilmamis dal yuvalari
+      const dormantAnchors = [];
+      let loungeBranchId = 2;
+      let hangBranchId = 5;
 
       function buildTreeSkeleton() {
         branches.length = 0;
@@ -1115,52 +1080,52 @@
 
         const rand = mulberry32(133742);
 
-        // Yere tutunan yanik kokler
-        for (let i = 0; i < 8; i++) {
+        // 3D Gnarled kokler (on/arka katmanli)
+        for (let i = 0; i < 10; i++) {
           const side = i % 2 === 0 ? -1 : 1;
-          const spread = 0.09 + rand() * 0.24;
+          const spread = 0.08 + rand() * 0.28;
           roots.push({
-            cx: side * spread * 0.55,
-            cy: -0.015 + rand() * 0.025,
+            cx: side * spread * 0.52,
+            cy: -0.02 + rand() * 0.03,
             ex: side * spread,
-            ey: 0.03 + rand() * 0.045,
-            thick: 0.016 + rand() * 0.018,
+            ey: 0.025 + rand() * 0.048,
+            thick: 0.014 + rand() * 0.022,
+            layer: i < 4 ? 0 : 1
           });
         }
 
-        // Govde (3 parcali hafif egimli yanik govde)
-        const trunk0 = {
-          id: 0, parent: -1, depth: 0,
+        // Govde (3D hacimli alt & ust govde)
+        branches.push({
+          id: 0, parent: -1, depth: 0, zLayer: 1,
           relAngle: -Math.PI / 2 - 0.025,
-          len: 0.17,
-          thick0: 0.064, thick1: 0.046,
-          flex: 0.12, phase: rand() * 6.28,
-          curve: 0.014,
+          len: 0.175,
+          thick0: 0.07, thick1: 0.048,
+          flex: 0.1, phase: rand() * 6.28,
+          curve: 0.016,
           hasEmber: true, emberPhase: rand() * 6.28,
-          sx: 0, sy: 0, ex: 0, ey: 0, worldAngle: -Math.PI / 2
-        };
-        branches.push(trunk0);
+          sx: 0, sy: 0, ex: 0, ey: 0, mx: 0, my: 0, worldAngle: -Math.PI / 2
+        });
 
-        const trunk1 = {
-          id: 1, parent: 0, depth: 0.5,
+        branches.push({
+          id: 1, parent: 0, depth: 0.5, zLayer: 1,
           relAngle: 0.045,
-          len: 0.15,
-          thick0: 0.046, thick1: 0.033,
-          flex: 0.26, phase: rand() * 6.28,
-          curve: -0.012,
+          len: 0.155,
+          thick0: 0.048, thick1: 0.034,
+          flex: 0.24, phase: rand() * 6.28,
+          curve: -0.014,
           hasEmber: true, emberPhase: rand() * 6.28,
-          sx: 0, sy: 0, ex: 0, ey: 0, worldAngle: -Math.PI / 2
-        };
-        branches.push(trunk1);
+          sx: 0, sy: 0, ex: 0, ey: 0, mx: 0, my: 0, worldAngle: -Math.PI / 2
+        });
 
-        function grow(parentIdx, depth, relAngle, len, thick) {
-          if (depth > 5 || len < 0.024) return;
+        function grow(parentIdx, depth, relAngle, len, thick, zLayer) {
+          if (depth > 5 || len < 0.023) return;
           const id = branches.length;
           const thick1 = Math.max(0.0022, thick * (0.62 + rand() * 0.1));
           const seg = {
             id,
             parent: parentIdx,
             depth,
+            zLayer,
             relAngle,
             len,
             thick0: thick,
@@ -1168,50 +1133,49 @@
             flex: 0.42 + depth * 0.34,
             phase: rand() * Math.PI * 2,
             curve: (rand() - 0.5) * len * 0.34,
-            hasEmber: depth <= 2 && rand() < 0.48,
+            hasEmber: depth <= 2 && rand() < 0.55,
             emberPhase: rand() * Math.PI * 2,
-            sx: 0, sy: 0, ex: 0, ey: 0, worldAngle: 0
+            sx: 0, sy: 0, ex: 0, ey: 0, mx: 0, my: 0, worldAngle: 0
           };
           branches.push(seg);
 
-          // Ince uclara kor kivilcimi ekle
-          if (depth >= 3 && rand() < 0.38) {
+          if (depth >= 3 && rand() < 0.42) {
             emberNodes.push({
               branchId: id,
-              t: 0.55 + rand() * 0.45,
+              t: 0.5 + rand() * 0.5,
               phase: rand() * Math.PI * 2,
-              size: 1.1 + rand() * 1.6
+              size: 1.1 + rand() * 1.7
             });
           }
 
-          // Alt dallar
           const childCount = depth === 1 ? 3 : depth <= 3 ? (rand() < 0.65 ? 2 : 3) : (rand() < 0.7 ? 2 : 1);
           const spreadBase = depth === 1 ? 0.68 : depth === 2 ? 0.58 : 0.5;
 
           for (let i = 0; i < childCount; i++) {
             const frac = childCount === 1 ? 0 : (i / (childCount - 1)) * 2 - 1;
             const jitter = (rand() - 0.5) * 0.28;
-            const nextAngle = frac * spreadBase + jitter;
-            const nextLen = len * (0.68 + rand() * 0.17);
-            grow(id, depth + 1, nextAngle, nextLen, thick1);
+            grow(id, depth + 1, frac * spreadBase + jitter, len * (0.68 + rand() * 0.17), thick1, zLayer);
           }
         }
 
-        // Govdeden cikan ana dallar (simetrik ama dogal kirik siluet)
         const primarySpecs = [
-          { parent: 0, angle: -0.78, len: 0.19, thick: 0.025 },
-          { parent: 0, angle:  0.74, len: 0.18, thick: 0.024 },
-          { parent: 1, angle: -0.62, len: 0.22, thick: 0.026 },
-          { parent: 1, angle: -0.18, len: 0.23, thick: 0.025 },
-          { parent: 1, angle:  0.22, len: 0.23, thick: 0.024 },
-          { parent: 1, angle:  0.64, len: 0.21, thick: 0.025 }
+          { parent: 0, angle: -0.82, len: 0.20, thick: 0.026, z: 0 },
+          { parent: 0, angle:  0.78, len: 0.19, thick: 0.025, z: 0 },
+          { parent: 1, angle: -0.64, len: 0.23, thick: 0.027, z: 1 }, // Uzanma dali (sol ust)
+          { parent: 1, angle: -0.18, len: 0.24, thick: 0.026, z: 1 },
+          { parent: 1, angle:  0.22, len: 0.23, thick: 0.025, z: 0 },
+          { parent: 1, angle:  0.68, len: 0.22, thick: 0.026, z: 1 }  // Tek elle asilma dali (sag)
         ];
 
+        const primaryIds = [];
         for (const spec of primarySpecs) {
-          grow(spec.parent, 1, spec.angle, spec.len, spec.thick);
+          primaryIds.push(branches.length);
+          grow(spec.parent, 1, spec.angle, spec.len, spec.thick, spec.z);
         }
 
-        // Baslangicta agacin ustunde duran 7 sakin sonuk cam kure yuvasi (daha sonra gercek anilarla dolar)
+        loungeBranchId = primaryIds[2]; // Sol ust kalin dal
+        hangBranchId = primaryIds[5];   // Sag kalin dal
+
         const idealSlots = [
           { rx: -0.58, ry: 0.44 },
           { rx: -0.34, ry: 0.26 },
@@ -1240,25 +1204,28 @@
       buildTreeSkeleton();
 
       // ==========================================
-      // 5. AGAC & KURE KONUM / FIZIK HESAPLAMA
+      // 5. YERLESIM & KURE FIZIGI
       // ==========================================
       function computeLayout() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
         H = window.innerHeight;
-        canvas.width = Math.round(W * DPR);
-        canvas.height = Math.round(H * DPR);
-        canvas.style.width = W + "px";
-        canvas.style.height = H + "px";
+
+        [canvas, fxCanvas].forEach((c) => {
+          c.width = Math.round(W * DPR);
+          c.height = Math.round(H * DPR);
+          c.style.width = W + "px";
+          c.style.height = H + "px";
+        });
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        fxCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
         const usableH = H * 0.74;
         const usableW = W * 0.92;
         treeScale = Math.min(usableH, usableW * 1.08);
         treeRootX = W * 0.5;
-        treeRootY = H * 0.855;
+        treeRootY = H * 0.845;
 
-        // Ilk pozisyonlari hesapla ve tum kureleri en yakin dala sabitle
         updateTreeKinematics(0, 0);
         rebindAllAnchors();
       }
@@ -1279,10 +1246,7 @@
         const spanY = treeScale * 0.66;
         const rx = Math.max(-0.85, Math.min(0.85, (x - treeRootX) / canopyHalfW));
         const ry = Math.max(0.14, Math.min(0.86, (y - topY) / spanY));
-        return {
-          rx: Number(rx.toFixed(3)),
-          ry: Number(ry.toFixed(3))
-        };
+        return { rx: Number(rx.toFixed(3)), ry: Number(ry.toFixed(3)) };
       }
 
       function findNearestBranchAnchor(rx, ry) {
@@ -1311,7 +1275,6 @@
         return { branchId: bestId, t: bestT };
       }
 
-      // Fiziksel kure nesneleri (DB'den gelen gercek anilar)
       const orbPhysics = new Map();
 
       function syncOrbPhysics() {
@@ -1356,21 +1319,29 @@
       let currentWind = 0;
 
       function updateTreeKinematics(timeSec, dt) {
-        // Cok katmanli dogal ruzgar + ani esinti + dokunmatik itme
-        const slowWave = Math.sin(timeSec * 0.72) * 0.065;
-        const medWave = Math.sin(timeSec * 1.55 + 1.1) * 0.036;
-        const gustEnv = Math.pow(Math.max(0, Math.sin(timeSec * 0.28 - 0.6)), 3) * 0.095;
-        manualWindImpulse *= Math.exp(-dt * 2.2);
+        const safeDt = Math.min(dt || 0.016, 0.04);
+
+        // Yumusak 3D parallax kamera takibi
+        camX += (camTargetX - camX) * Math.min(1, safeDt * 3.5);
+        camY += (camTargetY - camY) * Math.min(1, safeDt * 3.5);
+
+        const slowWave = Math.sin(timeSec * 0.72) * 0.068;
+        const medWave = Math.sin(timeSec * 1.58 + 1.1) * 0.036;
+        const gustEnv = Math.pow(Math.max(0, Math.sin(timeSec * 0.28 - 0.6)), 3) * 0.1;
+        manualWindImpulse *= Math.exp(-safeDt * 2.1);
+        branchImpactImpulse *= Math.exp(-safeDt * 4.5);
         currentWind = slowWave + medWave + gustEnv + manualWindImpulse;
+
+        const impactOsc = Math.sin(timeSec * 18) * branchImpactImpulse;
 
         for (let i = 0; i < branches.length; i++) {
           const b = branches[i];
           const flutter = Math.sin(timeSec * (2.2 + b.depth * 0.55) + b.phase) * 0.018 * b.flex;
-          const sway = (currentWind * b.flex) + flutter;
+          const sway = (currentWind * b.flex) + flutter + impactOsc * (b.depth >= 1 ? 0.09 : 0.02);
 
           if (b.parent === -1) {
-            b.sx = treeRootX;
-            b.sy = treeRootY;
+            b.sx = treeRootX + camX * 10;
+            b.sy = treeRootY + camY * 5;
             b.worldAngle = b.relAngle + sway * 0.55;
           } else {
             const p = branches[b.parent];
@@ -1382,10 +1353,10 @@
           const segLen = b.len * treeScale;
           b.ex = b.sx + Math.cos(b.worldAngle) * segLen;
           b.ey = b.sy + Math.sin(b.worldAngle) * segLen;
+          b.mx = (b.sx + b.ex) * 0.5 - Math.sin(b.worldAngle) * b.curve * treeScale;
+          b.my = (b.sy + b.ey) * 0.5 + Math.cos(b.worldAngle) * b.curve * treeScale;
         }
 
-        // Sarkac fizigi: gercek kureler
-        const safeDt = Math.min(dt || 0.016, 0.04);
         ornaments.forEach((o) => {
           const phys = orbPhysics.get(o.id);
           if (!phys) return;
@@ -1397,20 +1368,17 @@
           phys.ax = ax;
           phys.ay = ay;
 
-          const gravity = 15.5;
           const windForce = currentWind * 14.5 + Math.sin(timeSec * 2.4 + phys.phase) * 0.45 - branchVelX * 0.025;
-          const angularAcc = (-gravity * Math.sin(phys.swing) + windForce) / Math.max(16, phys.stringLen * 0.55);
+          const angularAcc = (-15.5 * Math.sin(phys.swing) + windForce) / Math.max(16, phys.stringLen * 0.55);
           phys.swingVel += angularAcc * safeDt;
           phys.swingVel *= Math.exp(-safeDt * 1.35);
           phys.swing += phys.swingVel * safeDt;
           phys.swing = Math.max(-0.95, Math.min(0.95, phys.swing));
-
           phys.scaleAnim += (1 - phys.scaleAnim) * Math.min(1, safeDt * 7.5);
           phys.x = ax + Math.sin(phys.swing) * phys.stringLen;
           phys.y = ay + Math.cos(phys.swing) * phys.stringLen;
         });
 
-        // Sarkac fizigi: bos/uykuda kureler
         dormantAnchors.forEach((d) => {
           const b = branches[d.branchId] || branches[2];
           d.ax = b.sx + (b.ex - b.sx) * d.t;
@@ -1426,29 +1394,35 @@
       }
 
       // ==========================================
-      // 6. KUL, KOR & DUMAN PARCACIKLARI
+      // 6. PARCACIK, DUMAN & 3D TOZ PATLAMASI MOTORU
       // ==========================================
       const particles = [];
-      const burstParticles = [];
+      const fxEmbers = [];
+      const fxDustClouds = [];
+      const fxShockwaves = [];
+      const maskTears = [];
+
       const fogBands = [
-        { x: 0.1, y: 0.78, rx: 0.55, ry: 0.14, speed: 0.014, alpha: 0.11 },
-        { x: 0.65, y: 0.62, rx: 0.5, ry: 0.12, speed: -0.011, alpha: 0.07 },
-        { x: 0.38, y: 0.86, rx: 0.65, ry: 0.15, speed: 0.009, alpha: 0.13 }
+        { x: 0.1, y: 0.78, rx: 0.58, ry: 0.15, speed: 0.015, alpha: 0.12 },
+        { x: 0.65, y: 0.60, rx: 0.52, ry: 0.12, speed: -0.011, alpha: 0.08 },
+        { x: 0.38, y: 0.87, rx: 0.68, ry: 0.16, speed: 0.009, alpha: 0.14 }
       ];
 
       function initParticles() {
         particles.length = 0;
-        const count = window.innerWidth < 600 ? 64 : 96;
+        const count = window.innerWidth < 600 ? 78 : 115;
         for (let i = 0; i < count; i++) {
-          const isEmber = i < count * 0.42;
+          const isEmber = i < count * 0.44;
+          const depth = 0.4 + Math.random() * 0.9; // 3D derinlik carpani
           particles.push({
             x: Math.random(),
             y: Math.random(),
-            r: isEmber ? 0.9 + Math.random() * 1.9 : 0.8 + Math.random() * 2.1,
-            vy: isEmber ? -(0.025 + Math.random() * 0.055) : (0.012 + Math.random() * 0.03),
+            depth,
+            r: (isEmber ? 0.9 + Math.random() * 2.0 : 0.8 + Math.random() * 2.2) * depth,
+            vy: (isEmber ? -(0.022 + Math.random() * 0.055) : (0.01 + Math.random() * 0.028)) * depth,
             vx: (Math.random() - 0.5) * 0.015,
             phase: Math.random() * Math.PI * 2,
-            alpha: isEmber ? 0.35 + Math.random() * 0.6 : 0.12 + Math.random() * 0.28,
+            alpha: (isEmber ? 0.35 + Math.random() * 0.6 : 0.12 + Math.random() * 0.28) * Math.min(1, depth),
             isEmber
           });
         }
@@ -1458,55 +1432,1074 @@
       function spawnEmberBurst(x, y, count = 24) {
         for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 28 + Math.random() * 125;
-          burstParticles.push({
+          const spd = 28 + Math.random() * 145;
+          fxEmbers.push({
             x, y,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 30,
+            vy: Math.sin(ang) * spd - 36,
             life: 1,
-            decay: 0.7 + Math.random() * 0.8,
-            r: 1.4 + Math.random() * 2.6
+            decay: 0.65 + Math.random() * 0.85,
+            r: 1.3 + Math.random() * 2.8,
+            isAsh: Math.random() < 0.32
+          });
+        }
+      }
+
+      // Karakter tiklaninca etrafa sacilan 3D toz + duman + kul patlamasi
+      function spawnCharacterDustBurst(x, y, intensity = 1) {
+        fxShockwaves.push({
+          x, y,
+          r: 8,
+          maxR: 64 * intensity,
+          life: 1,
+          decay: 2.3
+        });
+
+        const cloudCount = Math.round(18 * intensity);
+        for (let i = 0; i < cloudCount; i++) {
+          const ang = (i / cloudCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+          const spd = (24 + Math.random() * 98) * intensity;
+          fxDustClouds.push({
+            x: x + (Math.random() - 0.5) * 18,
+            y: y + (Math.random() - 0.5) * 16,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 22,
+            r: 10 + Math.random() * 16,
+            grow: 22 + Math.random() * 28,
+            life: 1,
+            decay: 0.85 + Math.random() * 0.75,
+            warm: Math.random() < 0.28
+          });
+        }
+
+        const sparkCount = Math.round(28 * intensity);
+        for (let i = 0; i < sparkCount; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (45 + Math.random() * 175) * intensity;
+          fxEmbers.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + (Math.random() - 0.5) * 14,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 45,
+            life: 1,
+            decay: 0.75 + Math.random() * 0.9,
+            r: 1.2 + Math.random() * 2.6,
+            isAsh: Math.random() < 0.52
           });
         }
       }
 
       // ==========================================
-      // 7. CIZIM MOTORU (YUKSEK KALITE CANVAS)
+      // 7. 3D KARAKTER SISTEMI (KUMRAL SAC, ADIDAS, MASKELI)
+      // ==========================================
+      // 0: agacin kosesinde kapanmis | 1: agacin ustunde uzanmis
+      // 2: tek elle agaca asili     | 3: agacin koklerinde oturuyor
+      // 4: Kure As dugmesinin ustunde 3D oturuyor
+      const CHAR_POSES = ["curled", "branch_lounge", "one_hand_hang", "roots_sit", "dock_sit"];
+
+      const charState = {
+        poseIdx: 0,
+        prevPoseIdx: 0,
+        x: 0, y: 0,
+        jumpActive: false,
+        jumpT: 0,
+        jumpDur: 0.58,
+        startX: 0, startY: 0,
+        targetX: 0, targetY: 0,
+        arcHeight: 110,
+        landSquash: 0,
+        hangAngle: 0,
+        hangVel: 0,
+        hairSway: 0,
+        hairVel: 0,
+        trails: [],
+        nextTearTime: 0,
+        headShiftPhase: 0
+      };
+
+      function getCharScale() {
+        return Math.max(0.76, Math.min(1.16, treeScale / 450));
+      }
+
+      function getPoseAnchor(poseName) {
+        const bLounge = branches[loungeBranchId] || branches[2];
+        const bHang = branches[hangBranchId] || branches[5];
+
+        if (poseName === "curled") {
+          return {
+            x: treeRootX + camX * 10 - treeScale * 0.145,
+            y: treeRootY + camY * 5 + 8,
+            angle: 0
+          };
+        }
+
+        if (poseName === "branch_lounge") {
+          // Sol ust dalin orta-ust kismi
+          const t = 0.58;
+          const bx = (1 - t) * (1 - t) * bLounge.sx + 2 * (1 - t) * t * bLounge.mx + t * t * bLounge.ex;
+          const by = (1 - t) * (1 - t) * bLounge.sy + 2 * (1 - t) * t * bLounge.my + t * t * bLounge.ey;
+          const dx = 2 * (1 - t) * (bLounge.mx - bLounge.sx) + 2 * t * (bLounge.ex - bLounge.mx);
+          const dy = 2 * (1 - t) * (bLounge.my - bLounge.sy) + 2 * t * (bLounge.ey - bLounge.my);
+          let ang = Math.atan2(dy, dx);
+          if (ang > Math.PI / 2) ang -= Math.PI;
+          if (ang < -Math.PI / 2) ang += Math.PI;
+          return { x: bx, y: by - 4, angle: ang * 0.45 };
+        }
+
+        if (poseName === "one_hand_hang") {
+          // Sag dalin uca yakin noktasi
+          const t = 0.84;
+          const bx = (1 - t) * (1 - t) * bHang.sx + 2 * (1 - t) * t * bHang.mx + t * t * bHang.ex;
+          const by = (1 - t) * (1 - t) * bHang.sy + 2 * (1 - t) * t * bHang.my + t * t * bHang.ey;
+          return { x: bx, y: by, angle: 0 };
+        }
+
+        if (poseName === "roots_sit") {
+          return {
+            x: treeRootX + camX * 10 + treeScale * 0.115,
+            y: treeRootY + camY * 5 + 3,
+            angle: 0
+          };
+        }
+
+        // dock_sit: Kure As dugmesinin tam ust kenari
+        const rect = openAddBtn.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width * 0.5,
+          y: rect.top + 3,
+          angle: 0,
+          btnRect: rect
+        };
+      }
+
+      function triggerCharacterNextPose() {
+        if (pickMode) return;
+        const fromX = charState.x;
+        const fromY = charState.y - 18 * getCharScale();
+
+        // Kalkista toz/kul patlamasi
+        spawnCharacterDustBurst(fromX, fromY, 1.15);
+        branchImpactImpulse = 0.48;
+        manualWindImpulse += (Math.random() < 0.5 ? -1 : 1) * 0.12;
+
+        charState.prevPoseIdx = charState.poseIdx;
+        charState.poseIdx = (charState.poseIdx + 1) % CHAR_POSES.length;
+
+        const targetAnchor = getPoseAnchor(CHAR_POSES[charState.poseIdx]);
+        charState.startX = charState.x;
+        charState.startY = charState.y;
+        charState.targetX = targetAnchor.x;
+        charState.targetY = targetAnchor.y;
+        charState.arcHeight = Math.max(70, Math.min(180, Math.hypot(targetAnchor.x - charState.x, targetAnchor.y - charState.y) * 0.42));
+        charState.jumpActive = true;
+        charState.jumpT = 0;
+        charState.trails.length = 0;
+      }
+
+      charHitbox.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerCharacterNextPose();
+      });
+
+      // --- 3D Karakter Cizim Yardimcilari ---
+
+      // 3D hacimli uzuv (kol veya bacak) + istege bagli Adidas 3 cizgi
+      function drawLimb3D(c, x1, y1, x2, y2, r1, r2, opts = {}) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+
+        // 3D silindirik golgelendirme (sol/ust hafif kor rim isigi, orta komur siyah, sag derin golge)
+        const midX = (x1 + x2) * 0.5;
+        const midY = (y1 + y2) * 0.5;
+        const avgR = (r1 + r2) * 0.5;
+        const grad = c.createLinearGradient(
+          midX - nx * avgR, midY - ny * avgR,
+          midX + nx * avgR, midY + ny * avgR
+        );
+        grad.addColorStop(0, opts.rimColor || "#2d2522");
+        grad.addColorStop(0.28, opts.midColor || "#141315");
+        grad.addColorStop(0.74, "#09090b");
+        grad.addColorStop(1, "#040405");
+
+        c.fillStyle = grad;
+        c.beginPath();
+        c.moveTo(x1 + nx * r1, y1 + ny * r1);
+        c.lineTo(x2 + nx * r2, y2 + ny * r2);
+        c.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+        c.lineTo(x1 - nx * r1, y1 - ny * r1);
+        c.arc(x1, y1, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+        c.closePath();
+        c.fill();
+
+        // Adidas 3 Beyaz Cizgi (dis kenar boyunca)
+        if (opts.stripes) {
+          const side = opts.stripeSide || 1;
+          c.save();
+          c.lineCap = "round";
+          const offsets = [-0.28, 0, 0.28];
+          offsets.forEach((off, idx) => {
+            const frac1 = (side * 0.34 + off * 0.52);
+            const frac2 = (side * 0.34 + off * 0.52);
+            c.strokeStyle = idx === 1 ? "rgba(235, 230, 224, 0.84)" : "rgba(218, 212, 206, 0.68)";
+            c.lineWidth = Math.max(0.85, avgR * 0.14);
+            c.beginPath();
+            c.moveTo(x1 + nx * r1 * frac1 + dx * 0.06, y1 + ny * r1 * frac1 + dy * 0.06);
+            c.lineTo(x2 + nx * r2 * frac2 - dx * 0.06, y2 + ny * r2 * frac2 - dy * 0.06);
+            c.stroke();
+          });
+          c.restore();
+        }
+
+        // Ince kor kenar yansimasi
+        c.strokeStyle = "rgba(255, 148, 82, 0.14)";
+        c.lineWidth = 0.8;
+        c.beginPath();
+        c.moveTo(x1 - nx * r1 * 0.92, y1 - ny * r1 * 0.92);
+        c.lineTo(x2 - nx * r2 * 0.92, y2 - ny * r2 * 0.92);
+        c.stroke();
+      }
+
+      // 3D Streetwear Spor Ayakkabi
+      function drawSneaker3D(c, x, y, angle, s, facing = 1) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(angle);
+        c.scale(facing, 1);
+
+        // Ust siyah govde
+        const g = c.createLinearGradient(-5 * s, -6 * s, 10 * s, 5 * s);
+        g.addColorStop(0, "#272424");
+        g.addColorStop(0.55, "#111012");
+        g.addColorStop(1, "#060607");
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(-6 * s, -3 * s);
+        c.quadraticCurveTo(0, -6.5 * s, 6.5 * s, -2 * s);
+        c.quadraticCurveTo(13 * s, -0.5 * s, 13.5 * s, 3.2 * s);
+        c.lineTo(-6.5 * s, 3.5 * s);
+        c.quadraticCurveTo(-8 * s, 0.5 * s, -6 * s, -3 * s);
+        c.closePath();
+        c.fill();
+
+        // Beyaz kalin taban (sneaker midsole)
+        c.fillStyle = "#cfc8c0";
+        c.beginPath();
+        c.roundRect(-7 * s, 2.6 * s, 20.5 * s, 2.8 * s, 1.5 * s);
+        c.fill();
+
+        // Yanda 3 minik Adidas cizgisi
+        c.strokeStyle = "rgba(232, 226, 220, 0.72)";
+        c.lineWidth = Math.max(0.8, 1.05 * s);
+        for (let i = 0; i < 3; i++) {
+          const ox = (-1.5 + i * 2.5) * s;
+          c.beginPath();
+          c.moveTo(ox, -1.8 * s);
+          c.lineTo(ox + 1.5 * s, 2.2 * s);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // 3D El (siyah hoodie kolundan cikan el)
+      function drawHand3D(c, x, y, s) {
+        const g = c.createRadialGradient(x - 1 * s, y - 1 * s, 0.5 * s, x, y, 4.2 * s);
+        g.addColorStop(0, "#d8b89f");
+        g.addColorStop(0.65, "#9c7b64");
+        g.addColorStop(1, "#5c4538");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, 3.6 * s, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // 3D Siyah Adidas Hoodie Govdesi
+      function drawHoodieTorso3D(c, hipX, hipY, shX, shY, widthScale, s, showChestLogo = false) {
+        const dx = shX - hipX;
+        const dy = shY - hipY;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const wHip = 10.5 * widthScale * s;
+        const wSh = 13.5 * widthScale * s;
+
+        const g = c.createLinearGradient(
+          shX - nx * wSh, shY - ny * wSh,
+          shX + nx * wSh, shY + ny * wSh
+        );
+        g.addColorStop(0, "#2f2724");
+        g.addColorStop(0.25, "#151416");
+        g.addColorStop(0.75, "#0a0a0c");
+        g.addColorStop(1, "#050506");
+
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(hipX - nx * wHip, hipY - ny * wHip);
+        c.quadraticCurveTo((hipX + shX) * 0.5 - nx * (wSh * 1.08), (hipY + shY) * 0.5 - ny * (wSh * 1.08), shX - nx * wSh, shY - ny * wSh);
+        c.quadraticCurveTo(shX + dx * 0.16, shY + dy * 0.16, shX + nx * wSh, shY + ny * wSh);
+        c.quadraticCurveTo((hipX + shX) * 0.5 + nx * (wSh * 1.04), (hipY + shY) * 0.5 + ny * (wSh * 1.04), hipX + nx * wHip, hipY + ny * wHip);
+        c.closePath();
+        c.fill();
+
+        // Kumas kivrim golgesi
+        c.strokeStyle = "rgba(255, 255, 255, 0.06)";
+        c.lineWidth = 1.1 * s;
+        c.beginPath();
+        c.moveTo(hipX + dx * 0.15, hipY + dy * 0.15);
+        c.lineTo(shX - dx * 0.08, shY - dy * 0.08);
+        c.stroke();
+
+        // Kapuson yakasi (boyun etrafinda yigilmis kumas)
+        c.fillStyle = "#171517";
+        c.beginPath();
+        c.ellipse(shX, shY + 1 * s, 9.5 * widthScale * s, 4.6 * s, Math.atan2(dy, dx) + Math.PI / 2, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = "rgba(255, 148, 82, 0.18)";
+        c.lineWidth = 0.9;
+        c.stroke();
+
+        // Goguste minik 3 cizgili minimalist Adidas amblemi
+        if (showChestLogo) {
+          const lx = shX - dx * 0.28 + nx * 4.5 * s;
+          const ly = shY - dy * 0.28 + ny * 4.5 * s;
+          c.strokeStyle = "rgba(232, 226, 220, 0.72)";
+          c.lineWidth = Math.max(0.8, 1.0 * s);
+          for (let i = 0; i < 3; i++) {
+            const hBar = (2.2 + i * 1.3) * s;
+            c.beginPath();
+            c.moveTo(lx + i * 1.9 * s, ly);
+            c.lineTo(lx + (i * 1.9 + 1.1) * s, ly - hBar);
+            c.stroke();
+          }
+        }
+      }
+
+      // 3D Kumral Daginik Sac + El Cizimi Aglayan-Gulen Maske
+      function drawHeadMaskAndHair(c, hx, hy, tilt, s, opts, timeSec) {
+        const {
+          hiddenFace = false,
+          facing = 1,
+          hairGravity = 0,
+          underGlow = false
+        } = opts;
+
+        const r = 11.8 * s;
+        const sway = charState.hairSway;
+
+        c.save();
+        c.translate(hx, hy);
+        c.rotate(tilt);
+
+        // 1. ARKA KUMRAL SAC KUTLESI (derin kahve-kumral taban)
+        const backHairGrad = c.createRadialGradient(-2 * s, -4 * s, 2 * s, 0, 0, r * 1.55);
+        backHairGrad.addColorStop(0, "#6d4c33");
+        backHairGrad.addColorStop(0.55, "#462e1e");
+        backHairGrad.addColorStop(1, "#21150e");
+        c.fillStyle = backHairGrad;
+        c.beginPath();
+        c.ellipse(0, -1.5 * s, r * 1.24, r * 1.15, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Arka daginik sac tutamlari (rüzgarla sallanir)
+        const backSpikes = [
+          { ang: -2.6, len: 1.48, w: 0.36 },
+          { ang: -2.1, len: 1.55, w: 0.38 },
+          { ang: -1.5, len: 1.52, w: 0.4 },
+          { ang: -0.9, len: 1.56, w: 0.38 },
+          { ang: -0.35, len: 1.46, w: 0.34 },
+          { ang:  0.15, len: 1.38, w: 0.3 }
+        ];
+        backSpikes.forEach((sp, i) => {
+          const wOff = Math.sin(timeSec * 3.1 + i * 1.3) * 0.08 + sway * 0.55;
+          const a = sp.ang + wOff;
+          const tipX = Math.cos(a) * r * sp.len + hairGravity * 4 * s;
+          const tipY = Math.sin(a) * r * sp.len + Math.abs(hairGravity) * 3 * s;
+          c.fillStyle = i % 2 === 0 ? "#5a3c26" : "#785337";
+          c.beginPath();
+          c.moveTo(Math.cos(a - sp.w) * r * 0.82, Math.sin(a - sp.w) * r * 0.82);
+          c.quadraticCurveTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15, tipX, tipY);
+          c.quadraticCurveTo(Math.cos(a + sp.w * 0.4) * r * 1.05, Math.sin(a + sp.w) * r * 0.82, Math.cos(a + sp.w) * r * 0.8, Math.sin(a + sp.w) * r * 0.8);
+          c.closePath();
+          c.fill();
+        });
+
+        // 2. MASKE (Yuz asla gorunmez — hiddenFace modunda bas egik, maskenin sadece kenari belli belirsiz)
+        if (!hiddenFace) {
+          c.save();
+          const mx = facing * 1.4 * s;
+          const my = 1.6 * s;
+          const mrX = r * 0.84;
+          const mrY = r * 0.94;
+
+          // Maske lastigi (siyah ip)
+          c.strokeStyle = "rgba(18, 16, 16, 0.9)";
+          c.lineWidth = 1.6 * s;
+          c.beginPath();
+          c.moveTo(-r * 0.95, 0);
+          c.lineTo(r * 0.95, 0);
+          c.stroke();
+
+          // 3D Porselen/Kagit Maske Govdesi
+          const mGrad = c.createRadialGradient(
+            mx - mrX * 0.25, my - mrY * 0.2, mrX * 0.12,
+            mx, my, mrY * 1.15
+          );
+          if (underGlow) {
+            mGrad.addColorStop(0, "#f2e7dc");
+            mGrad.addColorStop(0.55, "#cbbeb2");
+            mGrad.addColorStop(0.85, "#8d7668");
+            mGrad.addColorStop(1, "#5c4438");
+          } else {
+            mGrad.addColorStop(0, "#ece5dc");
+            mGrad.addColorStop(0.58, "#c2b8ae");
+            mGrad.addColorStop(0.88, "#7e756d");
+            mGrad.addColorStop(1, "#4a433e");
+          }
+
+          c.fillStyle = mGrad;
+          c.beginPath();
+          c.moveTo(mx, my - mrY * 0.94);
+          c.bezierCurveTo(mx + mrX * 1.05, my - mrY * 0.88, mx + mrX * 0.98, my + mrY * 0.45, mx, my + mrY * 1.04);
+          c.bezierCurveTo(mx - mrX * 0.98, my + mrY * 0.45, mx - mrX * 1.05, my - mrY * 0.88, mx, my - mrY * 0.94);
+          c.closePath();
+          c.fill();
+
+          // Maskenin hafif kalem taramali kenar konturu
+          c.strokeStyle = "rgba(42, 36, 33, 0.72)";
+          c.lineWidth = Math.max(0.8, 0.95 * s);
+          c.stroke();
+
+          // --- KURŞUN KALEMLE CIZILMIS GOZLER, AGLAMA VE GULUMSEME ---
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          const eyeY = my - mrY * 0.12;
+          const eyeSep = mrX * 0.42;
+
+          // Gozlerin altindan suzulen nemli gozyasi izleri
+          const tearAlpha = 0.55 + Math.sin(timeSec * 2.4) * 0.18;
+          [-1, 1].forEach((side) => {
+            const ex = mx + side * eyeSep;
+            // Kalemle cizilmis gozyasi akintisi
+            const tGrad = c.createLinearGradient(ex, eyeY + 1 * s, ex, my + mrY * 0.72);
+            tGrad.addColorStop(0, `rgba(110, 145, 175, ${tearAlpha})`);
+            tGrad.addColorStop(0.6, `rgba(72, 102, 130, ${tearAlpha * 0.75})`);
+            tGrad.addColorStop(1, "rgba(72, 102, 130, 0)");
+            c.strokeStyle = tGrad;
+            c.lineWidth = 1.65 * s;
+            c.beginPath();
+            c.moveTo(ex - side * 0.4 * s, eyeY + 1.8 * s);
+            c.quadraticCurveTo(ex + side * 0.8 * s, eyeY + 5.2 * s, ex + side * 0.2 * s, my + mrY * 0.72);
+            c.stroke();
+
+            // Parlayan minik akan gozyasi damlasi (animasyonlu)
+            const dropP = (timeSec * 0.48 + (side === 1 ? 0.5 : 0)) % 1;
+            const dyDrop = eyeY + 2 * s + dropP * (mrY * 0.75);
+            const dxDrop = ex + Math.sin(dropP * 3.14) * side * 0.6 * s;
+            c.fillStyle = `rgba(210, 232, 248, ${(1 - dropP) * 0.9})`;
+            c.beginPath();
+            c.arc(dxDrop, dyDrop, 1.15 * s * (1 - dropP * 0.3), 0, Math.PI * 2);
+            c.fill();
+
+            // Kursun kalem eskiz goz (uzgun acili cift cizgi)
+            c.strokeStyle = "#1b1817";
+            c.lineWidth = Math.max(1.0, 1.25 * s);
+            c.beginPath();
+            c.moveTo(ex - 2.4 * s, eyeY + (side === -1 ? 0.9 : -0.9) * s);
+            c.quadraticCurveTo(ex, eyeY - 1.5 * s, ex + 2.4 * s, eyeY + (side === -1 ? -0.9 : 0.9) * s);
+            c.stroke();
+
+            // Goz ici kalem karalamasi (gozbebegi / golge)
+            c.fillStyle = "rgba(25, 22, 21, 0.88)";
+            c.beginPath();
+            c.ellipse(ex, eyeY + 0.5 * s, 1.55 * s, 1.15 * s, side * -0.2, 0, Math.PI * 2);
+            c.fill();
+
+            // Ikinci ince kursun kalem eskiz cizgisi (el cizimi hissi)
+            c.strokeStyle = "rgba(35, 30, 29, 0.48)";
+            c.lineWidth = 0.7 * s;
+            c.beginPath();
+            c.moveTo(ex - 2.7 * s, eyeY + 1.4 * s);
+            c.quadraticCurveTo(ex, eyeY + 2.2 * s, ex + 2.6 * s, eyeY + 1.2 * s);
+            c.stroke();
+          });
+
+          // Kursun kalemle cizilmis genis ama buruk GULUMSEME
+          const mouthY = my + mrY * 0.36;
+          c.strokeStyle = "#191615";
+          c.lineWidth = Math.max(1.05, 1.3 * s);
+          c.beginPath();
+          c.moveTo(mx - mrX * 0.52, mouthY - 1.6 * s);
+          c.quadraticCurveTo(mx, mouthY + 4.4 * s, mx + mrX * 0.52, mouthY - 1.6 * s);
+          c.stroke();
+
+          // Eskiz ikinci hat + dudak kosesi kalem cizikleri
+          c.strokeStyle = "rgba(30, 26, 25, 0.52)";
+          c.lineWidth = 0.75 * s;
+          c.beginPath();
+          c.moveTo(mx - mrX * 0.48, mouthY - 0.8 * s);
+          c.quadraticCurveTo(mx + 0.4 * s, mouthY + 3.4 * s, mx + mrX * 0.46, mouthY - 1.1 * s);
+          c.stroke();
+
+          // Kose gamze kalem tikleri
+          [-1, 1].forEach((side) => {
+            c.beginPath();
+            c.moveTo(mx + side * mrX * 0.56, mouthY - 2.4 * s);
+            c.lineTo(mx + side * mrX * 0.48, mouthY - 0.7 * s);
+            c.stroke();
+          });
+
+          c.restore();
+        } else {
+          // Kapanmis modda sadece hafif kafa donusunde maskenin cok ince kenar golgesi gorunur
+          const peek = Math.sin(charState.headShiftPhase) * 0.5;
+          if (Math.abs(peek) > 0.25) {
+            c.fillStyle = "rgba(210, 200, 190, 0.28)";
+            c.beginPath();
+            c.ellipse(peek * r * 0.85, 3.5 * s, 2.2 * s, 4.5 * s, peek * 0.3, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+
+        // 3. ON KUMRAL DAGINIK PERCEMLER & HACIMLI SAC KATMANLARI
+        const frontLocks = [
+          { x0: -9.5, y0: -5, cx: -12, cy: 1, x1: -10.5, y1: 7.5, col: "#5a3d27", w: 4.0 },
+          { x0: -7.5, y0: -9.5, cx: -9, cy: -2, x1: -6.2, y1: 4.5, col: "#7c573a", w: 4.4 },
+          { x0: -4.2, y0: -11.2, cx: -4.5, cy: -4, x1: -2.5, y1: 2.8, col: "#9a704c", w: 4.2 },
+          { x0: -0.6, y0: -11.8, cx: 0.4, cy: -5, x1: 1.8, y1: 1.8, col: "#855e3f", w: 4.5 },
+          { x0:  3.2, y0: -11.2, cx: 5.5, cy: -4, x1: 6.0, y1: 3.6, col: "#a77c56", w: 4.1 },
+          { x0:  6.8, y0: -9.2, cx: 9.8, cy: -1, x1: 9.5, y1: 6.8, col: "#6b4a31", w: 4.2 },
+          // Tepe daginik kumral tutamlar
+          { x0: -5.0, y0: -10.5, cx: -8.5, cy: -15.5, x1: -2.0, y1: -14.8, col: "#8c6343", w: 3.4 },
+          { x0:  1.2, y0: -11.0, cx: 4.5, cy: -16.2, x1: 8.2, y1: -13.2, col: "#a17651", w: 3.2 }
+        ];
+
+        frontLocks.forEach((lk, i) => {
+          const flutter = Math.sin(timeSec * 3.4 + i * 0.95) * 1.15 + sway * 9.5;
+          const gx = hairGravity * 4.5;
+          const gy = Math.abs(hairGravity) * 3.5;
+
+          c.fillStyle = lk.col;
+          c.beginPath();
+          c.moveTo((lk.x0 - lk.w * 0.48) * s, lk.y0 * s);
+          c.quadraticCurveTo(
+            (lk.cx - lk.w * 0.25 + flutter * 0.45) * s,
+            (lk.cy + gy * 0.4) * s,
+            (lk.x1 + flutter + gx) * s,
+            (lk.y1 + gy) * s
+          );
+          c.quadraticCurveTo(
+            (lk.cx + lk.w * 0.45 + flutter * 0.55) * s,
+            (lk.cy + gy * 0.4) * s,
+            (lk.x0 + lk.w * 0.48) * s,
+            lk.y0 * s
+          );
+          c.closePath();
+          c.fill();
+
+          // Ince acik kumral parlama teli (gercek sac dokusu)
+          if (i % 2 === 0) {
+            c.strokeStyle = "rgba(214, 174, 132, 0.34)";
+            c.lineWidth = Math.max(0.65, 0.8 * s);
+            c.beginPath();
+            c.moveTo(lk.x0 * s, lk.y0 * s);
+            c.quadraticCurveTo(
+              (lk.cx + flutter * 0.45) * s,
+              (lk.cy + gy * 0.4) * s,
+              (lk.x1 + flutter * 0.85 + gx) * s,
+              (lk.y1 + gy) * s
+            );
+            c.stroke();
+          }
+        });
+
+        // Kapanmis modda bas tamamen egik oldugu icin tepeye ekstra daginik sac katmani
+        if (hiddenFace) {
+          const crownGrad = c.createRadialGradient(-2 * s, -4 * s, 1 * s, 0, 0, r * 1.15);
+          crownGrad.addColorStop(0, "#9d7350");
+          crownGrad.addColorStop(0.5, "#6b4a30");
+          crownGrad.addColorStop(1, "#3b2618");
+          c.fillStyle = crownGrad;
+          c.beginPath();
+          c.ellipse(0, -1 * s, r * 1.04, r * 0.96, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Tepe sac cizgileri
+          c.strokeStyle = "rgba(222, 182, 138, 0.32)";
+          c.lineWidth = 1.0 * s;
+          for (let i = -3; i <= 3; i++) {
+            c.beginPath();
+            c.moveTo(i * 1.6 * s, -9.5 * s);
+            c.quadraticCurveTo((i * 3.2 + sway * 5) * s, -1 * s, (i * 2.8 + sway * 8) * s, 7.5 * s);
+            c.stroke();
+          }
+        }
+
+        c.restore();
+      }
+
+      // --- 5 FARKLI 3D POZUN CIZIMI ---
+      function drawCharacterPose(c, poseName, ax, ay, anchor, s, timeSec, alpha = 1) {
+        c.save();
+        c.globalAlpha = alpha;
+        const breathe = Math.sin(timeSec * 2.1) * 1.4 * s;
+        const squash = charState.landSquash;
+
+        // Ziplama sirasinda havada dinamik akrobatik takla/sicrama pozu
+        if (poseName === "leap") {
+          const vx = charState.targetX - charState.startX;
+          const dir = vx >= 0 ? 1 : -1;
+          const rot = (charState.jumpT - 0.5) * 0.7 * dir;
+          c.translate(ax, ay);
+          c.rotate(rot);
+
+          // Bacaklar toplu
+          drawLimb3D(c, -3 * s, 2 * s, 7 * dir * s, 11 * s, 5.2 * s, 4.4 * s, { stripes: true, stripeSide: dir });
+          drawLimb3D(c, 7 * dir * s, 11 * s, -2 * dir * s, 22 * s, 4.3 * s, 3.5 * s, { stripes: true, stripeSide: dir });
+          drawSneaker3D(c, -2 * dir * s, 23 * s, 0.5 * dir, s, dir);
+
+          drawHoodieTorso3D(c, -2 * s, 3 * s, 4 * dir * s, -19 * s, 0.92, s, false);
+          drawLimb3D(c, 4 * dir * s, -15 * s, 14 * dir * s, -6 * s, 4.2 * s, 3.5 * s, { stripes: true, stripeSide: dir });
+          drawLimb3D(c, 14 * dir * s, -6 * s, 18 * dir * s, -14 * s, 3.4 * s, 2.8 * s, { stripes: true, stripeSide: dir });
+
+          drawHeadMaskAndHair(c, 6 * dir * s, -28 * s, 0.25 * dir, s, { hiddenFace: false, facing: dir, hairGravity: -dir * 0.8 }, timeSec);
+          c.restore();
+          return { hx: ax - 24 * s, hy: ay - 44 * s, hw: 48 * s, hh: 70 * s };
+        }
+
+        // POZ 0: Agacin kosesinde yere oturmus, dizlerini cekmis, kollarini bacagina koymus, yuzu gizli
+        if (poseName === "curled") {
+          c.translate(ax, ay);
+          c.scale(1 + squash * 0.12, 1 - squash * 0.12);
+
+          // Yer temas golgesi (3D ambient occlusion)
+          const sh = c.createRadialGradient(2 * s, 2 * s, 4 * s, 2 * s, 2 * s, 28 * s);
+          sh.addColorStop(0, "rgba(0, 0, 0, 0.85)");
+          sh.addColorStop(0.65, "rgba(0, 0, 0, 0.42)");
+          sh.addColorStop(1, "rgba(0, 0, 0, 0)");
+          c.fillStyle = sh;
+          c.beginPath();
+          c.ellipse(2 * s, 2 * s, 28 * s, 8 * s, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Arka bacak (diz yukari cekili)
+          drawLimb3D(c, -8 * s, -4 * s, 9 * s, -22 * s, 5.8 * s, 5.0 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 9 * s, -22 * s, 13 * s, -3 * s, 4.9 * s, 3.8 * s, { stripes: true, stripeSide: 1 });
+          drawSneaker3D(c, 14 * s, -2 * s, 0.05, s, 1);
+
+          // Govde (one kapanmis kambur oturus)
+          drawHoodieTorso3D(c, -10 * s, -5 * s, -1 * s, -28 * s + breathe * 0.6, 1.0, s, false);
+
+          // On bacak (diz yukari cekili, Adidas 3 cizgisi belirgin)
+          drawLimb3D(c, -6 * s, -2 * s, 12 * s, -20 * s, 6.2 * s, 5.2 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 12 * s, -20 * s, 10 * s, -1 * s, 5.0 * s, 3.9 * s, { stripes: true, stripeSide: 1 });
+          drawSneaker3D(c, 11 * s, 0, 0.08, s, 1);
+
+          // Kollar dizlerin ustune koyulmus, yuzu sakliyor
+          drawLimb3D(c, -1 * s, -25 * s + breathe * 0.5, 6 * s, -22 * s, 4.4 * s, 3.8 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 6 * s, -22 * s, 14 * s, -24 * s, 3.8 * s, 3.2 * s, { stripes: true, stripeSide: 1 });
+          drawHand3D(c, 14.5 * s, -24.5 * s, s * 0.9);
+
+          // Ara sira kafayi cok hafif sola-saga oynatma (asla yuzunu acmadan)
+          const cycle = (timeSec * 0.55) % 6.5;
+          let headWiggle = 0;
+          if (cycle > 4.2 && cycle < 6.0) {
+            const p = (cycle - 4.2) / 1.8;
+            headWiggle = Math.sin(p * Math.PI * 2) * 0.22;
+            charState.headShiftPhase = p * Math.PI * 2;
+          } else {
+            charState.headShiftPhase = 0;
+          }
+
+          drawHeadMaskAndHair(
+            c,
+            8.5 * s + Math.sin(headWiggle) * 3.5 * s,
+            -32.5 * s + breathe * 0.85,
+            0.38 + headWiggle,
+            s * 0.96,
+            { hiddenFace: true, facing: 1 },
+            timeSec
+          );
+
+          c.restore();
+          return { hx: ax - 24 * s, hy: ay - 52 * s, hw: 54 * s, hh: 58 * s };
+        }
+
+        // POZ 1: Agacin ust dalina uzanmis, tek bacagi asagi sarkiyor, maske gorunuyor
+        if (poseName === "branch_lounge") {
+          c.translate(ax, ay);
+          c.rotate(anchor.angle || 0);
+          c.scale(1 + squash * 0.1, 1 - squash * 0.1);
+
+          // Dala dusen temas golgesi
+          c.fillStyle = "rgba(0, 0, 0, 0.58)";
+          c.beginPath();
+          c.ellipse(0, 2 * s, 26 * s, 5.5 * s, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Daldan asagi sarkan bacak (ruzgar ve yercekimiyle sallanir)
+          const legSwing = Math.sin(timeSec * 2.0) * 4.5 * s + currentWind * 26 * s;
+          drawLimb3D(c, 5 * s, -2 * s, 14 * s, 10 * s, 5.6 * s, 4.7 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 14 * s, 10 * s, 11 * s + legSwing, 28 * s, 4.6 * s, 3.6 * s, { stripes: true, stripeSide: 1 });
+          drawSneaker3D(c, 11 * s + legSwing, 29 * s, 0.25 + legSwing * 0.015, s, 1);
+
+          // Dala uzatilmis bukulmus diger bacak
+          drawLimb3D(c, 2 * s, -3 * s, 16 * s, -12 * s, 5.8 * s, 4.8 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 16 * s, -12 * s, 25 * s, -2 * s, 4.7 * s, 3.7 * s, { stripes: true, stripeSide: 1 });
+          drawSneaker3D(c, 26 * s, -1 * s, 0.35, s, 1);
+
+          // Geride dala yaslanan destek kolu
+          drawLimb3D(c, -16 * s, -14 * s + breathe * 0.5, -24 * s, -3 * s, 4.2 * s, 3.5 * s, { stripes: true, stripeSide: -1 });
+          drawLimb3D(c, -24 * s, -3 * s, -18 * s, 2 * s, 3.5 * s, 3.0 * s, { stripes: false });
+          drawHand3D(c, -17.5 * s, 2.5 * s, s * 0.9);
+
+          // Gerinmis / yaslanmis govde
+          drawHoodieTorso3D(c, 2 * s, -3 * s, -16 * s, -16 * s + breathe * 0.6, 0.95, s, true);
+
+          // On kol dizin ustunde rahatca duruyor
+          drawLimb3D(c, -13 * s, -15 * s + breathe * 0.5, 1 * s, -14 * s, 4.3 * s, 3.6 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 1 * s, -14 * s, 14 * s, -14 * s, 3.5 * s, 3.0 * s, { stripes: true, stripeSide: 1 });
+          drawHand3D(c, 15.5 * s, -14 * s, s * 0.88);
+
+          // Kafa + Aglayan-Gulen Maske + Kumral Sac
+          drawHeadMaskAndHair(
+            c,
+            -21 * s,
+            -26 * s + breathe * 0.8,
+            0.16 + Math.sin(timeSec * 1.1) * 0.06,
+            s,
+            { hiddenFace: false, facing: 1 },
+            timeSec
+          );
+
+          c.restore();
+          return { hx: ax - 36 * s, hy: ay - 44 * s, hw: 74 * s, hh: 74 * s };
+        }
+
+        // POZ 2: Tek elle agaca asili (dusecek gibi sallaniyor)
+        if (poseName === "one_hand_hang") {
+          c.translate(ax, ay);
+          c.rotate(charState.hangAngle);
+
+          // Yukari dala sikica tutunan TEK EL & KOL
+          drawHand3D(c, 0, 1 * s, s * 1.05);
+          drawLimb3D(c, 0, 2 * s, -1 * s, 16 * s, 3.3 * s, 3.8 * s, { stripes: true, stripeSide: -1 });
+          drawLimb3D(c, -1 * s, 16 * s, -3 * s, 29 * s, 3.9 * s, 4.4 * s, { stripes: true, stripeSide: -1 });
+
+          // Sallanan bacaklar (biri hafif bukulmus, digeri boslukta sallaniyor)
+          const kick1 = Math.sin(timeSec * 3.4) * 5.5 * s + charState.hangVel * 8 * s;
+          const kick2 = Math.cos(timeSec * 2.9) * 6.5 * s + charState.hangVel * 10 * s;
+
+          // Arka bacak
+          drawLimb3D(c, 4 * s, 54 * s, 9 * s + kick2 * 0.5, 72 * s, 5.4 * s, 4.5 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 9 * s + kick2 * 0.5, 72 * s, 2 * s + kick2, 88 * s, 4.4 * s, 3.5 * s, { stripes: true, stripeSide: 1 });
+          drawSneaker3D(c, 2 * s + kick2, 89 * s, 0.45, s, 1);
+
+          // On bacak
+          drawLimb3D(c, -4 * s, 55 * s, -7 * s + kick1 * 0.5, 75 * s, 5.6 * s, 4.6 * s, { stripes: true, stripeSide: -1 });
+          drawLimb3D(c, -7 * s + kick1 * 0.5, 75 * s, -4 * s + kick1, 93 * s, 4.5 * s, 3.5 * s, { stripes: true, stripeSide: -1 });
+          drawSneaker3D(c, -4 * s + kick1, 94 * s, 0.55, s, 1);
+
+          // Asili govde
+          drawHoodieTorso3D(c, 0, 56 * s, -1 * s, 31 * s, 0.92, s, true);
+
+          // Bosta kalan diger kol (denge arar gibi yana/asagi acilmis)
+          const freeArmSway = Math.sin(timeSec * 2.6 + 1) * 4 * s;
+          drawLimb3D(c, 6 * s, 34 * s, 18 * s + freeArmSway * 0.5, 44 * s, 4.1 * s, 3.5 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 18 * s + freeArmSway * 0.5, 44 * s, 23 * s + freeArmSway, 56 * s, 3.4 * s, 2.8 * s, { stripes: true, stripeSide: 1 });
+          drawHand3D(c, 23.5 * s + freeArmSway, 57 * s, s * 0.88);
+
+          // Kafa (hafif yana dusmus, kumral saclar yercekimiyle sarkar, maske gorunur)
+          drawHeadMaskAndHair(
+            c,
+            3 * s,
+            21 * s,
+            0.22 - charState.hangAngle * 0.35,
+            s * 0.98,
+            { hiddenFace: false, facing: 1, hairGravity: 0.7 },
+            timeSec
+          );
+
+          c.restore();
+          return { hx: ax - 32 * s, hy: ay - 6 * s, hw: 66 * s, hh: 105 * s };
+        }
+
+        // POZ 3: Agacin koklerinde oturmus, govdeye yaslanmis
+        if (poseName === "roots_sit") {
+          c.translate(ax, ay);
+          c.scale(1 + squash * 0.1, 1 - squash * 0.1);
+
+          // Kok ustu temas golgesi
+          const sh = c.createRadialGradient(4 * s, 3 * s, 5 * s, 4 * s, 3 * s, 32 * s);
+          sh.addColorStop(0, "rgba(0, 0, 0, 0.84)");
+          sh.addColorStop(0.7, "rgba(0, 0, 0, 0.36)");
+          sh.addColorStop(1, "rgba(0, 0, 0, 0)");
+          c.fillStyle = sh;
+          c.beginPath();
+          c.ellipse(4 * s, 3 * s, 32 * s, 8 * s, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Uzatilmis bacak (kokun ustune dogru)
+          drawLimb3D(c, -2 * s, -3 * s, 16 * s, -2 * s, 5.8 * s, 4.9 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 16 * s, -2 * s, 32 * s, 4 * s, 4.7 * s, 3.7 * s, { stripes: true, stripeSide: 1 });
+          drawSneaker3D(c, 33 * s, 4 * s, 0.2, s, 1);
+
+          // Govde (govdeye yaslanmis hafif geriye egik)
+          drawHoodieTorso3D(c, -4 * s, -4 * s, -12 * s, -29 * s + breathe * 0.6, 0.96, s, true);
+
+          // Geride yere dayali el
+          drawLimb3D(c, -13 * s, -25 * s + breathe * 0.5, -18 * s, -11 * s, 4.1 * s, 3.5 * s, { stripes: true, stripeSide: -1 });
+          drawLimb3D(c, -18 * s, -11 * s, -15 * s, 0, 3.4 * s, 2.9 * s, { stripes: false });
+          drawHand3D(c, -15 * s, 1 * s, s * 0.88);
+
+          // Bukulmus dik duran on bacak
+          drawLimb3D(c, -1 * s, -2 * s, 12 * s, -18 * s, 6.0 * s, 5.0 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 12 * s, -18 * s, 15 * s, 1 * s, 4.8 * s, 3.8 * s, { stripes: true, stripeSide: 1 });
+          drawSneaker3D(c, 16 * s, 2 * s, 0.04, s, 1);
+
+          // Diz ustune yaslanmis on kol
+          drawLimb3D(c, -9 * s, -25 * s + breathe * 0.5, 2 * s, -16 * s, 4.2 * s, 3.6 * s, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 2 * s, -16 * s, 15 * s, -19 * s, 3.5 * s, 3.0 * s, { stripes: true, stripeSide: 1 });
+          drawHand3D(c, 16.5 * s, -18.5 * s, s * 0.88);
+
+          // Kafa + Aglayan-Gulen Maske
+          drawHeadMaskAndHair(
+            c,
+            -9 * s,
+            -40 * s + breathe * 0.85,
+            0.12 + Math.sin(timeSec * 1.2) * 0.05,
+            s,
+            { hiddenFace: false, facing: 1 },
+            timeSec
+          );
+
+          c.restore();
+          return { hx: ax - 28 * s, hy: ay - 56 * s, hw: 68 * s, hh: 66 * s };
+        }
+
+        // POZ 4: "Kure As" dugmesinin TAM USTUNDE 3D oturuyor, bacaklari dugmenin onunden sarkiyor!
+        if (poseName === "dock_sit") {
+          const ds = Math.max(0.84, Math.min(1.04, s * 1.02));
+          c.translate(ax, ay);
+          c.scale(1 + squash * 0.14, 1 - squash * 0.14);
+
+          // 3D Temas Golgesi (Kure As dugmesinin ust kenarina ve on yuzune dusen gercekci golge)
+          const btnShadow = c.createRadialGradient(0, 4 * ds, 4 * ds, 0, 10 * ds, 32 * ds);
+          btnShadow.addColorStop(0, "rgba(0, 0, 0, 0.78)");
+          btnShadow.addColorStop(0.55, "rgba(0, 0, 0, 0.34)");
+          btnShadow.addColorStop(1, "rgba(0, 0, 0, 0)");
+          c.fillStyle = btnShadow;
+          c.beginPath();
+          c.ellipse(0, 8 * ds, 30 * ds, 14 * ds, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Dugmeden asagi sarkan bacaklarin altindaki hafif dusme golgeleri
+          const swingL = Math.sin(timeSec * 2.15) * 4.2 * ds;
+          const swingR = Math.sin(timeSec * 2.15 + Math.PI * 0.85) * 4.2 * ds;
+
+          // Dugme kenarina yanlardan dayanan kollar (arkadan one)
+          drawLimb3D(c, -11 * ds, -25 * ds + breathe * 0.4, -17 * ds, -11 * ds, 4.1 * ds, 3.5 * ds, { stripes: true, stripeSide: -1 });
+          drawLimb3D(c, -17 * ds, -11 * ds, -15 * ds, 1 * ds, 3.4 * ds, 2.9 * ds, { stripes: false });
+          drawHand3D(c, -15 * ds, 2 * ds, ds * 0.9);
+
+          drawLimb3D(c, 11 * ds, -25 * ds + breathe * 0.4, 17 * ds, -11 * ds, 4.1 * ds, 3.5 * ds, { stripes: true, stripeSide: 1 });
+          drawLimb3D(c, 17 * ds, -11 * ds, 15 * ds, 1 * ds, 3.4 * ds, 2.9 * ds, { stripes: false });
+          drawHand3D(c, 15 * ds, 2 * ds, ds * 0.9);
+
+          // Siyah Adidas Hoodie Govdesi (one dogru 3D perspektif)
+          drawHoodieTorso3D(c, 0, -2 * ds, 0, -29 * ds + breathe * 0.55, 1.04, ds, true);
+
+          // 3D Bacaklar: Kure As dugmesinin ONUNDEN asagi sarkiyor & sallaniyor!
+          // Sol bacak (ust uyluk perspektifte one dogru kisalmis, alt bacak asagi sarkiyor)
+          c.fillStyle = "rgba(0, 0, 0, 0.35)";
+          c.beginPath();
+          c.ellipse(-8 * ds + swingL * 0.4, 24 * ds, 7 * ds, 12 * ds, 0, 0, Math.PI * 2);
+          c.ellipse(8 * ds + swingR * 0.4, 24 * ds, 7 * ds, 12 * ds, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Sol bacak + Adidas 3 cizgi + ayakkabi
+          drawLimb3D(c, -6.5 * ds, -2 * ds, -9.5 * ds, 11 * ds, 6.2 * ds, 5.2 * ds, { stripes: true, stripeSide: -1, rimColor: "#382820" });
+          drawLimb3D(c, -9.5 * ds, 11 * ds, -8.5 * ds + swingL, 32 * ds, 4.9 * ds, 3.8 * ds, { stripes: true, stripeSide: -1, rimColor: "#382820" });
+          drawSneaker3D(c, -9.5 * ds + swingL, 33 * ds, 0.14 - swingL * 0.02, ds * 0.96, -1);
+
+          // Sag bacak + Adidas 3 cizgi + ayakkabi
+          drawLimb3D(c, 6.5 * ds, -2 * ds, 9.5 * ds, 11 * ds, 6.2 * ds, 5.2 * ds, { stripes: true, stripeSide: 1, rimColor: "#382820" });
+          drawLimb3D(c, 9.5 * ds, 11 * ds, 8.5 * ds + swingR, 32 * ds, 4.9 * ds, 3.8 * ds, { stripes: true, stripeSide: 1, rimColor: "#382820" });
+          drawSneaker3D(c, 9.5 * ds + swingR, 33 * ds, -0.14 + swingR * 0.02, ds * 0.96, 1);
+
+          // Kafa + Aglayan-Gulen Maske (dugmenin turuncu isigi alttan maskeyi aydinlatiyor!)
+          drawHeadMaskAndHair(
+            c,
+            0,
+            -40 * ds + breathe * 0.75,
+            Math.sin(timeSec * 1.15) * 0.08,
+            ds * 1.02,
+            { hiddenFace: false, facing: 0.25, underGlow: true },
+            timeSec
+          );
+
+          c.restore();
+          // Hitbox sadece govde ve kafa ustunde: Kure As dugmesi hala rahatca tiklanabilir, karaktere dokununca zıplar!
+          return { hx: ax - 24 * ds, hy: ay - 56 * ds, hw: 48 * ds, hh: 56 * ds };
+        }
+      }
+
+      function updateAndDrawCharacter(timeSec, dt) {
+        const safeDt = Math.min(dt, 0.045);
+        const s = getCharScale();
+        const poseName = CHAR_POSES[charState.poseIdx];
+        const anchor = getPoseAnchor(poseName);
+
+        // Sac ruzgar yay fizigi
+        const targetHair = currentWind * 1.85;
+        charState.hairVel += (targetHair - charState.hairSway) * 18 * safeDt;
+        charState.hairVel *= Math.exp(-safeDt * 4.5);
+        charState.hairSway += charState.hairVel * safeDt;
+
+        // Inis esnemesi sonumleme
+        charState.landSquash *= Math.exp(-safeDt * 8.5);
+
+        // Tek elle asili poz sarkac fizigi
+        if (poseName === "one_hand_hang") {
+          const force = currentWind * 5.2 + Math.sin(timeSec * 1.8) * 0.14;
+          const acc = -9.5 * Math.sin(charState.hangAngle) + force;
+          charState.hangVel += acc * safeDt;
+          charState.hangVel *= Math.exp(-safeDt * 1.1);
+          charState.hangAngle += charState.hangVel * safeDt;
+          charState.hangAngle = Math.max(-0.55, Math.min(0.55, charState.hangAngle));
+        }
+
+        let drawPose = poseName;
+        if (charState.jumpActive) {
+          charState.jumpT += safeDt / charState.jumpDur;
+          charState.targetX = anchor.x;
+          charState.targetY = anchor.y;
+
+          if (charState.jumpT >= 1) {
+            charState.jumpActive = false;
+            charState.jumpT = 1;
+            charState.x = anchor.x;
+            charState.y = anchor.y;
+            charState.landSquash = 1;
+
+            // Iniste 3D toz + duman + kivilcim patlamasi
+            spawnCharacterDustBurst(anchor.x, anchor.y - 6 * s, 1.25);
+
+            if (poseName === "branch_lounge" || poseName === "one_hand_hang") {
+              branchImpactImpulse = 0.65;
+              charState.hangVel = (charState.targetX >= charState.startX ? 1 : -1) * 1.8;
+            } else if (poseName === "dock_sit") {
+              openAddBtn.classList.remove("char-landed");
+              void openAddBtn.offsetWidth;
+              openAddBtn.classList.add("char-landed");
+            }
+          } else {
+            const t = charState.jumpT;
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            charState.x = charState.startX + (charState.targetX - charState.startX) * ease;
+            const linearY = charState.startY + (charState.targetY - charState.startY) * ease;
+            const arc = Math.sin(t * Math.PI) * charState.arcHeight;
+            charState.y = linearY - arc;
+            drawPose = "leap";
+
+            // Havada dumanli hayalet izleri ve toz parcacigi birak
+            charState.trails.push({ x: charState.x, y: charState.y, life: 0.45 });
+            if (Math.random() < 0.65) {
+              fxDustClouds.push({
+                x: charState.x + (Math.random() - 0.5) * 10,
+                y: charState.y + (Math.random() - 0.5) * 10,
+                vx: (Math.random() - 0.5) * 20,
+                vy: 10 + Math.random() * 18,
+                r: 6 + Math.random() * 8,
+                grow: 16,
+                life: 0.65,
+                decay: 1.8,
+                warm: Math.random() < 0.35
+              });
+            }
+          }
+        } else {
+          charState.x = anchor.x;
+          charState.y = anchor.y;
+        }
+
+        // Havadaki golge izlerini ciz
+        for (let i = charState.trails.length - 1; i >= 0; i--) {
+          const tr = charState.trails[i];
+          tr.life -= safeDt * 2.2;
+          if (tr.life <= 0) {
+            charState.trails.splice(i, 1);
+            continue;
+          }
+          drawCharacterPose(fxCtx, "leap", tr.x, tr.y, anchor, s * 0.96, timeSec, tr.life * 0.35);
+        }
+
+        // Asil karakteri ciz & hitbox'i guncelle
+        const box = drawCharacterPose(fxCtx, drawPose, charState.x, charState.y, anchor, s, timeSec, 1);
+        if (box && !charState.jumpActive) {
+          charHitbox.style.left = `${Math.round(box.hx)}px`;
+          charHitbox.style.top = `${Math.round(box.hy)}px`;
+          charHitbox.style.width = `${Math.round(box.hw)}px`;
+          charHitbox.style.height = `${Math.round(box.hh)}px`;
+        }
+      }
+
+      // ==========================================
+      // 8. ANA SAHNE CIZIMI (AGAC, ISIK, KURELER)
       // ==========================================
       function drawBackground(timeSec) {
-        // Derin siyah-kul gokyuzu
-        const bgGrad = ctx.createRadialGradient(
-          treeRootX, treeRootY - treeScale * 0.34, treeScale * 0.05,
-          treeRootX, treeRootY - treeScale * 0.25, Math.max(W, H) * 0.85
-        );
-        bgGrad.addColorStop(0, "#141010");
-        bgGrad.addColorStop(0.42, "#090809");
-        bgGrad.addColorStop(1, "#030304");
+        const cx = treeRootX + camX * 14;
+        const cy = treeRootY - treeScale * 0.34 + camY * 8;
+
+        const bgGrad = ctx.createRadialGradient(cx, cy, treeScale * 0.04, cx, cy, Math.max(W, H) * 0.88);
+        bgGrad.addColorStop(0, "#171110");
+        bgGrad.addColorStop(0.38, "#0a0809");
+        bgGrad.addColorStop(1, "#020203");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Agacin dibindeki sonuk kor isisi
-        const glowPulse = 0.78 + Math.sin(timeSec * 1.3) * 0.22;
+        // Ustten capraz inen hafif sinematik duman/ay isik huzmeleri
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const rayX = W * (0.28 + i * 0.22) + Math.sin(timeSec * 0.25 + i) * 26 + camX * 18;
+          const rayGrad = ctx.createLinearGradient(rayX, 0, rayX + 90, H * 0.85);
+          rayGrad.addColorStop(0, "rgba(180, 165, 155, 0.035)");
+          rayGrad.addColorStop(0.55, "rgba(140, 120, 110, 0.014)");
+          rayGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(rayX - 45, 0);
+          ctx.lineTo(rayX + 45, 0);
+          ctx.lineTo(rayX + 185, H);
+          ctx.lineTo(rayX + 15, H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Agacin dibindeki canli kor isisi
+        const glowPulse = 0.76 + Math.sin(timeSec * 1.35) * 0.24;
         const emberBg = ctx.createRadialGradient(
-          treeRootX, treeRootY + 6, 4,
-          treeRootX, treeRootY, treeScale * 0.42
+          treeRootX + camX * 8, treeRootY + 6, 4,
+          treeRootX + camX * 8, treeRootY, treeScale * 0.48
         );
-        emberBg.addColorStop(0, `rgba(218, 86, 26, ${0.15 * glowPulse})`);
-        emberBg.addColorStop(0.45, `rgba(120, 40, 14, ${0.06 * glowPulse})`);
+        emberBg.addColorStop(0, `rgba(226, 92, 28, ${0.18 * glowPulse})`);
+        emberBg.addColorStop(0.42, `rgba(128, 42, 14, ${0.075 * glowPulse})`);
         emberBg.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = emberBg;
         ctx.fillRect(0, 0, W, H);
 
-        // Yavas akan duman tabakalari
+        // Akan sis / duman tabakalari
         for (const f of fogBands) {
-          f.x += f.speed * 0.016 + currentWind * 0.004;
+          f.x += f.speed * 0.016 + currentWind * 0.0045;
           if (f.x > 1.4) f.x = -0.4;
           if (f.x < -0.4) f.x = 1.4;
-          const fx = f.x * W;
+          const fx = f.x * W + camX * 16;
           const fy = f.y * H;
           const rad = Math.max(W, H) * f.rx;
           const fg = ctx.createRadialGradient(fx, fy, 10, fx, fy, rad);
-          fg.addColorStop(0, `rgba(135, 126, 120, ${f.alpha})`);
+          fg.addColorStop(0, `rgba(138, 128, 122, ${f.alpha})`);
           fg.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.save();
           ctx.scale(1, f.ry / f.rx);
@@ -1519,88 +2512,93 @@
       }
 
       function drawGroundMound() {
-        // Kul tepecigi
-        const moundW = treeScale * 0.48;
-        const moundH = treeScale * 0.075;
-        const mg = ctx.createRadialGradient(
-          treeRootX, treeRootY + 6, 8,
-          treeRootX, treeRootY + moundH * 0.5, moundW
-        );
-        mg.addColorStop(0, "#151212");
-        mg.addColorStop(0.55, "#0a0909");
-        mg.addColorStop(1, "rgba(4, 4, 5, 0)");
+        const rx = treeRootX + camX * 10;
+        const ry = treeRootY + camY * 5;
+        const moundW = treeScale * 0.54;
+        const moundH = treeScale * 0.085;
+
+        const mg = ctx.createRadialGradient(rx, ry + 6, 8, rx, ry + moundH * 0.5, moundW);
+        mg.addColorStop(0, "#191515");
+        mg.addColorStop(0.55, "#0b090a");
+        mg.addColorStop(1, "rgba(3, 3, 4, 0)");
         ctx.fillStyle = mg;
         ctx.beginPath();
-        ctx.ellipse(treeRootX, treeRootY + 12, moundW, moundH, 0, 0, Math.PI * 2);
+        ctx.ellipse(rx, ry + 12, moundW, moundH, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Kokler
         ctx.lineCap = "round";
         for (const r of roots) {
-          ctx.strokeStyle = "#121010";
+          ctx.strokeStyle = r.layer === 0 ? "#0e0c0d" : "#151213";
           ctx.lineWidth = r.thick * treeScale;
           ctx.beginPath();
-          ctx.moveTo(treeRootX, treeRootY - 4);
-          ctx.quadraticCurveTo(
-            treeRootX + r.cx * treeScale,
-            treeRootY + r.cy * treeScale,
-            treeRootX + r.ex * treeScale,
-            treeRootY + r.ey * treeScale
-          );
+          ctx.moveTo(rx, ry - 4);
+          ctx.quadraticCurveTo(rx + r.cx * treeScale, ry + r.cy * treeScale, rx + r.ex * treeScale, ry + r.ey * treeScale);
           ctx.stroke();
+
+          if (r.layer === 1) {
+            ctx.strokeStyle = "rgba(180, 140, 118, 0.1)";
+            ctx.lineWidth = Math.max(1, r.thick * treeScale * 0.25);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry - 5);
+            ctx.quadraticCurveTo(rx + r.cx * treeScale, ry + r.cy * treeScale - 1.5, rx + r.ex * treeScale, ry + r.ey * treeScale - 1);
+            ctx.stroke();
+          }
         }
       }
 
       function drawCharredTree(timeSec) {
         drawGroundMound();
-
-        // 1. Katman: Hafif dumanli kenar isigi (siyah agacin arka plandan keskin ayrilmasi icin)
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        for (let i = 0; i < branches.length; i++) {
-          const b = branches[i];
-          const w0 = Math.max(1.1, b.thick0 * treeScale);
-          const w1 = Math.max(0.7, b.thick1 * treeScale);
-          const mx = (b.sx + b.ex) * 0.5 - Math.sin(b.worldAngle) * b.curve * treeScale;
-          const my = (b.sy + b.ey) * 0.5 + Math.cos(b.worldAngle) * b.curve * treeScale;
+        // 2 gecis: once arka (zLayer 0), sonra on (zLayer 1) dallar -> gercek 3D derinlik
+        for (let pass = 0; pass <= 1; pass++) {
+          for (let i = 0; i < branches.length; i++) {
+            const b = branches[i];
+            if (b.zLayer !== pass) continue;
 
-          // Kul kenar vurgusu
-          ctx.strokeStyle = b.depth <= 1 ? "rgba(155, 145, 138, 0.14)" : "rgba(145, 136, 130, 0.08)";
-          ctx.lineWidth = (w0 + w1) * 0.5 + 1.4;
-          ctx.beginPath();
-          ctx.moveTo(b.sx + 0.8, b.sy - 0.6);
-          ctx.quadraticCurveTo(mx + 0.8, my - 0.6, b.ex + 0.6, b.ey - 0.4);
-          ctx.stroke();
+            const w0 = Math.max(1.1, b.thick0 * treeScale);
+            const w1 = Math.max(0.7, b.thick1 * treeScale);
+            const avgW = (w0 + w1) * 0.5;
 
-          // Ana komurlesmis govde
-          const shade = b.depth <= 1 ? "#110f10" : b.depth <= 3 ? "#151213" : "#1a1617";
-          ctx.strokeStyle = shade;
-          ctx.lineWidth = (w0 + w1) * 0.5;
-          ctx.beginPath();
-          ctx.moveTo(b.sx, b.sy);
-          ctx.quadraticCurveTo(mx, my, b.ex, b.ey);
-          ctx.stroke();
-
-          // Ic siyah komur dokusu
-          if (w0 > 4) {
-            ctx.strokeStyle = "#080708";
-            ctx.lineWidth = Math.max(1, (w0 + w1) * 0.28);
+            // Arka dallar daha koyu ve derin, on dallar daha keskin rim isikli
+            ctx.strokeStyle = pass === 0
+              ? "rgba(130, 120, 114, 0.06)"
+              : (b.depth <= 1 ? "rgba(175, 152, 138, 0.18)" : "rgba(155, 142, 132, 0.1)");
+            ctx.lineWidth = avgW + 1.5;
             ctx.beginPath();
-            ctx.moveTo(b.sx - 0.8, b.sy);
-            ctx.quadraticCurveTo(mx - 0.8, my, b.ex - 0.4, b.ey);
+            ctx.moveTo(b.sx + 0.9, b.sy - 0.7);
+            ctx.quadraticCurveTo(b.mx + 0.9, b.my - 0.7, b.ex + 0.6, b.ey - 0.5);
             ctx.stroke();
-          }
 
-          // Yanik kabuk icindeki gizli kor catlaklari
-          if (b.hasEmber) {
-            const pulse = 0.28 + Math.sin(timeSec * 1.9 + b.emberPhase) * 0.22;
-            ctx.strokeStyle = `rgba(232, 96, 30, ${pulse * (b.depth <= 1 ? 0.65 : 0.45)})`;
-            ctx.lineWidth = b.depth <= 1 ? 1.5 : 1;
+            // Ana komurlesmis govde
+            ctx.strokeStyle = pass === 0 ? "#0d0b0c" : (b.depth <= 1 ? "#121011" : "#171314");
+            ctx.lineWidth = avgW;
             ctx.beginPath();
-            ctx.moveTo(b.sx + (mx - b.sx) * 0.22, b.sy + (my - b.sy) * 0.22);
-            ctx.quadraticCurveTo(mx, my, b.sx + (b.ex - b.sx) * 0.78, b.sy + (b.ey - b.sy) * 0.78);
+            ctx.moveTo(b.sx, b.sy);
+            ctx.quadraticCurveTo(b.mx, b.my, b.ex, b.ey);
             ctx.stroke();
+
+            // Ic siyah komur golgesi
+            if (w0 > 4) {
+              ctx.strokeStyle = "#060506";
+              ctx.lineWidth = Math.max(1, avgW * 0.34);
+              ctx.beginPath();
+              ctx.moveTo(b.sx - 1.0, b.sy);
+              ctx.quadraticCurveTo(b.mx - 1.0, b.my, b.ex - 0.5, b.ey);
+              ctx.stroke();
+            }
+
+            // Yanik kabuk icinde canli kor damarlari
+            if (b.hasEmber && pass === 1) {
+              const pulse = 0.3 + Math.sin(timeSec * 1.9 + b.emberPhase) * 0.24;
+              ctx.strokeStyle = `rgba(238, 102, 32, ${pulse * (b.depth <= 1 ? 0.72 : 0.48)})`;
+              ctx.lineWidth = b.depth <= 1 ? 1.6 : 1.0;
+              ctx.beginPath();
+              ctx.moveTo(b.sx + (b.mx - b.sx) * 0.2, b.sy + (b.my - b.sy) * 0.2);
+              ctx.quadraticCurveTo(b.mx, b.my, b.sx + (b.ex - b.sx) * 0.8, b.sy + (b.ey - b.sy) * 0.8);
+              ctx.stroke();
+            }
           }
         }
 
@@ -1610,8 +2608,8 @@
           if (!b) continue;
           const x = b.sx + (b.ex - b.sx) * e.t;
           const y = b.sy + (b.ey - b.sy) * e.t;
-          const p = 0.3 + Math.sin(timeSec * 2.6 + e.phase) * 0.3;
-          ctx.fillStyle = `rgba(255, 128, 56, ${p})`;
+          const p = 0.3 + Math.sin(timeSec * 2.6 + e.phase) * 0.32;
+          ctx.fillStyle = `rgba(255, 134, 60, ${p})`;
           ctx.beginPath();
           ctx.arc(x, y, e.size, 0, Math.PI * 2);
           ctx.fill();
@@ -1619,20 +2617,19 @@
       }
 
       // ==========================================
-      // 8. KURELER & ASILI ANILARIN CIZIMI
+      // 9. 3D CAM KURELER & ASILI ANILAR
       // ==========================================
       function drawOrnamentShape(type, r, isDormant, glowStrength) {
         if (type === "orb") {
-          // 3D Dumanli Cam Kure + Kor Cekirdek
           const bodyGrad = ctx.createRadialGradient(-r * 0.32, -r * 0.35, r * 0.08, 0, 0, r);
           if (isDormant) {
             bodyGrad.addColorStop(0, "rgba(95, 90, 88, 0.42)");
             bodyGrad.addColorStop(0.5, "rgba(24, 22, 23, 0.72)");
             bodyGrad.addColorStop(1, "rgba(8, 7, 8, 0.88)");
           } else {
-            bodyGrad.addColorStop(0, "rgba(255, 198, 148, 0.92)");
-            bodyGrad.addColorStop(0.28, "rgba(224, 108, 42, 0.76)");
-            bodyGrad.addColorStop(0.68, "rgba(38, 20, 15, 0.92)");
+            bodyGrad.addColorStop(0, "rgba(255, 208, 160, 0.94)");
+            bodyGrad.addColorStop(0.28, "rgba(228, 110, 44, 0.78)");
+            bodyGrad.addColorStop(0.66, "rgba(40, 20, 15, 0.92)");
             bodyGrad.addColorStop(1, "rgba(10, 8, 9, 0.98)");
           }
           ctx.fillStyle = bodyGrad;
@@ -1640,49 +2637,54 @@
           ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.fill();
 
-          // Ic koz isiltisi
           if (!isDormant) {
-            const coreGrad = ctx.createRadialGradient(0, r * 0.08, 0, 0, r * 0.08, r * 0.62);
-            coreGrad.addColorStop(0, `rgba(255, 224, 185, ${0.75 * glowStrength})`);
-            coreGrad.addColorStop(0.5, `rgba(235, 106, 36, ${0.42 * glowStrength})`);
+            // Ic koz cekirdegi + alt cam kirilma yansimasi
+            const coreGrad = ctx.createRadialGradient(0, r * 0.14, 0, 0, r * 0.1, r * 0.68);
+            coreGrad.addColorStop(0, `rgba(255, 232, 198, ${0.8 * glowStrength})`);
+            coreGrad.addColorStop(0.5, `rgba(238, 110, 38, ${0.46 * glowStrength})`);
             coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
             ctx.fillStyle = coreGrad;
             ctx.beginPath();
-            ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+            ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
             ctx.fill();
+
+            // Alt cam kostik parlaklik
+            ctx.strokeStyle = `rgba(255, 196, 140, ${0.42 * glowStrength})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.78, 0.45, Math.PI - 0.45);
+            ctx.stroke();
           }
 
-          // Ince cam kenar halkasi
           ctx.strokeStyle = isDormant
             ? "rgba(180, 172, 166, 0.28)"
-            : `rgba(255, 178, 120, ${0.52 + glowStrength * 0.25})`;
-          ctx.lineWidth = 1.1;
+            : `rgba(255, 184, 126, ${0.56 + glowStrength * 0.25})`;
+          ctx.lineWidth = 1.15;
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Cam parlama yansimasi (sol ust hilal)
-          ctx.fillStyle = isDormant ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 244, 232, 0.58)";
+          // Sol ust cam parlama hilali
+          ctx.fillStyle = isDormant ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 248, 240, 0.68)";
           ctx.beginPath();
-          ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.26, r * 0.14, -0.7, 0, Math.PI * 2);
+          ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.27, r * 0.14, -0.7, 0, Math.PI * 2);
           ctx.fill();
           return;
         }
 
-        // Diger sekiller icin ortak komur-kor dolgu
         const g = ctx.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r * 1.15);
-        g.addColorStop(0, "rgba(255, 206, 158, 0.94)");
-        g.addColorStop(0.45, "rgba(216, 98, 36, 0.84)");
+        g.addColorStop(0, "rgba(255, 212, 164, 0.95)");
+        g.addColorStop(0.45, "rgba(218, 100, 38, 0.85)");
         g.addColorStop(1, "rgba(24, 13, 11, 0.96)");
         ctx.fillStyle = g;
-        ctx.strokeStyle = "rgba(255, 185, 132, 0.68)";
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = "rgba(255, 190, 138, 0.72)";
+        ctx.lineWidth = 1.15;
 
         ctx.beginPath();
         if (type === "star") {
           for (let i = 0; i < 10; i++) {
             const ang = (i * Math.PI) / 5 - Math.PI / 2;
-            const rad = i % 2 === 0 ? r * 1.12 : r * 0.48;
+            const rad = i % 2 === 0 ? r * 1.14 : r * 0.48;
             if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
             else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
           }
@@ -1708,7 +2710,7 @@
         ctx.stroke();
 
         if (type === "bell") {
-          ctx.fillStyle = "#ffc28d";
+          ctx.fillStyle = "#ffc692";
           ctx.beginPath();
           ctx.arc(0, r * 0.76, r * 0.22, 0, Math.PI * 2);
           ctx.fill();
@@ -1718,14 +2720,11 @@
       function drawHangingOrnaments(timeSec, nowMs) {
         const baseRadius = W < 500 ? 10.5 : 12;
 
-        // 1. Eger az ani varsa kalan yuvalarda zarif sonuk cam kureler goster (dokununca ani eklenir)
         if (ornaments.length < 7) {
           const visibleDormantCount = Math.max(0, 7 - ornaments.length);
           for (let i = 0; i < visibleDormantCount; i++) {
             const d = dormantAnchors[i];
             const r = baseRadius * 0.84;
-
-            // Asma ipi
             ctx.strokeStyle = "rgba(150, 142, 136, 0.24)";
             ctx.lineWidth = 0.9;
             ctx.beginPath();
@@ -1741,7 +2740,6 @@
           }
         }
 
-        // 2. Veritabanindaki gercek anilar (canli kozlu kureler & sekiller)
         ornaments.forEach((o) => {
           const phys = orbPhysics.get(o.id);
           if (!phys) return;
@@ -1751,42 +2749,37 @@
           const pulse = 0.78 + Math.sin(timeSec * 2.2 + phys.phase) * 0.22;
           const r = baseRadius * phys.scaleAnim * (isHover || isHighlighted ? 1.18 : 1);
 
-          // Ince metalik/kul ip
-          ctx.strokeStyle = "rgba(210, 178, 152, 0.36)";
+          ctx.strokeStyle = "rgba(218, 184, 156, 0.38)";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(phys.ax, phys.ay);
           ctx.lineTo(phys.x, phys.y - r * 0.95);
           ctx.stroke();
 
-          // Aura halesi
-          const auraR = r * (isHover || isHighlighted ? 3.2 : 2.5);
+          const auraR = r * (isHover || isHighlighted ? 3.4 : 2.65);
           const aura = ctx.createRadialGradient(phys.x, phys.y, r * 0.2, phys.x, phys.y, auraR);
-          aura.addColorStop(0, `rgba(235, 114, 42, ${(isHover ? 0.48 : 0.32) * pulse})`);
-          aura.addColorStop(0.55, `rgba(180, 68, 22, ${0.12 * pulse})`);
+          aura.addColorStop(0, `rgba(238, 118, 44, ${(isHover ? 0.52 : 0.34) * pulse})`);
+          aura.addColorStop(0.55, `rgba(182, 70, 22, ${0.13 * pulse})`);
           aura.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = aura;
           ctx.beginPath();
           ctx.arc(phys.x, phys.y, auraR, 0, Math.PI * 2);
           ctx.fill();
 
-          // Vurgu halkasi (yeni asilan veya secilen kure)
           if (isHighlighted) {
-            const ringP = ((nowMs % 1100) / 1100);
-            ctx.strokeStyle = `rgba(255, 172, 108, ${1 - ringP})`;
+            const ringP = (nowMs % 1100) / 1100;
+            ctx.strokeStyle = `rgba(255, 174, 110, ${1 - ringP})`;
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(phys.x, phys.y, r * (1.2 + ringP * 1.9), 0, Math.PI * 2);
             ctx.stroke();
           }
 
-          // Kure / sekil govdesi
           ctx.save();
           ctx.translate(phys.x, phys.y);
           ctx.rotate(phys.swing * 0.8);
 
-          // Ust kucuk halka tokasi
-          ctx.strokeStyle = "rgba(215, 195, 180, 0.55)";
+          ctx.strokeStyle = "rgba(222, 200, 182, 0.58)";
           ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.arc(0, -r - 1.5, 2.2, 0, Math.PI * 2);
@@ -1802,54 +2795,109 @@
 
         for (const p of particles) {
           p.y += p.vy * safeDt;
-          p.x += (p.vx + currentWind * (p.isEmber ? 0.16 : 0.24) + Math.sin(timeSec * 1.3 + p.phase) * 0.006) * safeDt;
+          p.x += (p.vx + currentWind * (p.isEmber ? 0.16 : 0.24) * p.depth + Math.sin(timeSec * 1.3 + p.phase) * 0.006) * safeDt;
 
           if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
           if (p.y > 1.04) { p.y = -0.04; p.x = Math.random(); }
           if (p.x < -0.04) p.x = 1.04;
           if (p.x > 1.04) p.x = -0.04;
 
-          const px = p.x * W;
-          const py = p.y * H;
+          const px = p.x * W + camX * 22 * p.depth;
+          const py = p.y * H + camY * 12 * p.depth;
 
           if (p.isEmber) {
             const flicker = 0.55 + Math.sin(timeSec * 5 + p.phase) * 0.45;
-            const g = ctx.createRadialGradient(px, py, 0, px, py, p.r * 3.4);
-            g.addColorStop(0, `rgba(255, 195, 130, ${p.alpha * flicker})`);
-            g.addColorStop(0.45, `rgba(232, 92, 28, ${p.alpha * 0.55 * flicker})`);
+            const g = ctx.createRadialGradient(px, py, 0, px, py, p.r * 3.5);
+            g.addColorStop(0, `rgba(255, 200, 134, ${p.alpha * flicker})`);
+            g.addColorStop(0.45, `rgba(234, 94, 28, ${p.alpha * 0.55 * flicker})`);
             g.addColorStop(1, "rgba(0, 0, 0, 0)");
             ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.arc(px, py, p.r * 3.4, 0, Math.PI * 2);
+            ctx.arc(px, py, p.r * 3.5, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            ctx.fillStyle = `rgba(175, 168, 162, ${p.alpha})`;
+            ctx.fillStyle = `rgba(178, 170, 164, ${p.alpha})`;
             ctx.beginPath();
             ctx.arc(px, py, p.r, 0, Math.PI * 2);
             ctx.fill();
           }
         }
+      }
 
-        // Patlama kivilcimlari (kure asilinca veya ruzgar estirilince)
-        for (let i = burstParticles.length - 1; i >= 0; i--) {
-          const bp = burstParticles[i];
-          bp.x += (bp.vx + currentWind * 140) * safeDt;
-          bp.y += bp.vy * safeDt;
-          bp.vy -= 18 * safeDt;
-          bp.life -= bp.decay * safeDt;
-          if (bp.life <= 0) {
-            burstParticles.splice(i, 1);
+      // On Plan 3D Toz Bulutlari, Sok Dalgalari & Kivilcimlar
+      function drawFxLayerEffects(dt) {
+        const safeDt = Math.min(dt, 0.05);
+
+        // Sok dalgalari
+        for (let i = fxShockwaves.length - 1; i >= 0; i--) {
+          const sw = fxShockwaves[i];
+          sw.life -= sw.decay * safeDt;
+          if (sw.life <= 0) {
+            fxShockwaves.splice(i, 1);
             continue;
           }
-          ctx.fillStyle = `rgba(255, 168, 96, ${bp.life})`;
-          ctx.beginPath();
-          ctx.arc(bp.x, bp.y, bp.r * bp.life, 0, Math.PI * 2);
-          ctx.fill();
+          const p = 1 - sw.life;
+          const r = sw.r + (sw.maxR - sw.r) * (1 - Math.pow(1 - p, 3));
+          fxCtx.strokeStyle = `rgba(218, 194, 174, ${sw.life * 0.42})`;
+          fxCtx.lineWidth = Math.max(0.8, sw.life * 3.2);
+          fxCtx.beginPath();
+          fxCtx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
+          fxCtx.stroke();
+        }
+
+        // Hacimli 3D toz/kul bulutlari
+        for (let i = fxDustClouds.length - 1; i >= 0; i--) {
+          const d = fxDustClouds[i];
+          d.life -= d.decay * safeDt;
+          if (d.life <= 0) {
+            fxDustClouds.splice(i, 1);
+            continue;
+          }
+          d.x += (d.vx + currentWind * 120) * safeDt;
+          d.y += d.vy * safeDt;
+          d.vx *= Math.exp(-safeDt * 2.8);
+          d.vy *= Math.exp(-safeDt * 2.2);
+          d.r += d.grow * safeDt;
+
+          const g = fxCtx.createRadialGradient(d.x, d.y, 1, d.x, d.y, d.r);
+          if (d.warm) {
+            g.addColorStop(0, `rgba(224, 134, 78, ${d.life * 0.28})`);
+            g.addColorStop(0.55, `rgba(115, 86, 72, ${d.life * 0.16})`);
+            g.addColorStop(1, "rgba(0, 0, 0, 0)");
+          } else {
+            g.addColorStop(0, `rgba(176, 168, 162, ${d.life * 0.34})`);
+            g.addColorStop(0.55, `rgba(92, 86, 84, ${d.life * 0.18})`);
+            g.addColorStop(1, "rgba(0, 0, 0, 0)");
+          }
+          fxCtx.fillStyle = g;
+          fxCtx.beginPath();
+          fxCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+
+        // Patlama kivilcimlari & kul parcaciklari
+        for (let i = fxEmbers.length - 1; i >= 0; i--) {
+          const bp = fxEmbers[i];
+          bp.x += (bp.vx + currentWind * 150) * safeDt;
+          bp.y += bp.vy * safeDt;
+          bp.vy += (bp.isAsh ? 48 : -22) * safeDt;
+          bp.vx *= Math.exp(-safeDt * 1.4);
+          bp.life -= bp.decay * safeDt;
+          if (bp.life <= 0) {
+            fxEmbers.splice(i, 1);
+            continue;
+          }
+          fxCtx.fillStyle = bp.isAsh
+            ? `rgba(195, 188, 182, ${bp.life * 0.85})`
+            : `rgba(255, 174, 102, ${bp.life})`;
+          fxCtx.beginPath();
+          fxCtx.arc(bp.x, bp.y, bp.r * bp.life, 0, Math.PI * 2);
+          fxCtx.fill();
         }
       }
 
       // ==========================================
-      // 9. CANLI SAYAC ANIMASYONU & API SENKRONU
+      // 10. CANLI SAYAC & API SENKRONU
       // ==========================================
       function animateVisitorDisplay(newTarget) {
         targetVisitors = Math.max(0, Number(newTarget) || 0);
@@ -1892,9 +2940,7 @@
           });
           if (!res.ok) return;
           const data = await res.json();
-          if (typeof data.visitors === "number") {
-            animateVisitorDisplay(data.visitors);
-          }
+          if (typeof data.visitors === "number") animateVisitorDisplay(data.visitors);
         } catch {}
       }
 
@@ -1918,7 +2964,7 @@
       }
 
       // ==========================================
-      // 10. MODALLAR & ETKILESIM
+      // 11. MODALLAR & KULLANICI ETKILESIMI
       // ==========================================
       function openModal(el) { el.classList.add("open"); }
       function closeModal(el) { el.classList.remove("open"); }
@@ -1995,23 +3041,23 @@
         openModal(listModal);
       });
 
-      document.getElementById("openAddBtn").addEventListener("click", () => {
+      openAddBtn.addEventListener("click", () => {
         setPickMode(false);
-        if (!pendingCoord) {
-          coordStatus.textContent = "Otomatik dal seçili";
-        }
+        if (!pendingCoord) coordStatus.textContent = "Otomatik dal seçili";
         openModal(addModal);
       });
 
       document.getElementById("windBtn").addEventListener("click", () => {
-        manualWindImpulse = (Math.random() < 0.5 ? -1 : 1) * 0.24;
-        spawnEmberBurst(treeRootX, treeRootY - treeScale * 0.45, 22);
+        manualWindImpulse = (Math.random() < 0.5 ? -1 : 1) * 0.28;
+        charState.hangVel += manualWindImpulse * 4;
+        spawnEmberBurst(treeRootX, treeRootY - treeScale * 0.45, 26);
       });
 
       function setPickMode(on) {
         pickMode = on;
         canvas.classList.toggle("picking", on);
         pickBanner.classList.toggle("active", on);
+        charHitbox.classList.toggle("disabled", on);
       }
 
       document.getElementById("pickOnTreeBtn").addEventListener("click", () => {
@@ -2024,7 +3070,6 @@
         openModal(addModal);
       });
 
-      // Sekil secici
       shapeGrid.querySelectorAll(".shape-opt").forEach((btn) => {
         btn.addEventListener("click", () => {
           shapeGrid.querySelectorAll(".shape-opt").forEach((b) => b.classList.remove("active"));
@@ -2033,14 +3078,9 @@
         });
       });
 
-      nameInput.addEventListener("input", () => {
-        nameCounter.textContent = `${nameInput.value.length}/28`;
-      });
-      noteInput.addEventListener("input", () => {
-        noteCounter.textContent = `${noteInput.value.length}/240`;
-      });
+      nameInput.addEventListener("input", () => { nameCounter.textContent = `${nameInput.value.length}/28`; });
+      noteInput.addEventListener("input", () => { noteCounter.textContent = `${noteInput.value.length}/240`; });
 
-      // Form gonderimi -> API POST /api/ornaments
       ornamentForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = nameInput.value.trim();
@@ -2060,32 +3100,22 @@
           const res = await fetch(`${SERVER_URL}/api/ornaments`, {
             method: "POST",
             headers: apiHeaders(true),
-            body: JSON.stringify({
-              name,
-              note,
-              date,
-              type: selectedType,
-              rx: coord.rx,
-              ry: coord.ry
-            })
+            body: JSON.stringify({ name, note, date, type: selectedType, rx: coord.rx, ry: coord.ry })
           });
 
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ornament) {
-            throw new Error(data.error || "Küre kaydedilemedi.");
-          }
+          if (!res.ok || !data.ornament) throw new Error(data.error || "Küre kaydedilemedi.");
 
           ornaments.push(data.ornament);
           ornamentCountEl.textContent = ornaments.length;
           syncOrbPhysics();
           renderMemoriesList();
 
-          // Yeni kureye kivilcim ve sallanma ver
           const phys = orbPhysics.get(data.ornament.id);
           if (phys) {
             phys.swing = 0.42;
             const pt = normToScreen(data.ornament.rx, data.ornament.ry);
-            spawnEmberBurst(pt.x, pt.y, 32);
+            spawnEmberBurst(pt.x, pt.y, 34);
           }
           highlightedOrbId = data.ornament.id;
           highlightUntil = performance.now() + 4000;
@@ -2106,7 +3136,7 @@
       });
 
       // ==========================================
-      // 11. CANVAS DOKUNMA / SURUKLEME / KURE SECIMI
+      // 12. CANVAS ETKILESIM & PARALLAX
       // ==========================================
       function findHitOrnament(x, y) {
         let bestIdx = -1;
@@ -2140,17 +3170,16 @@
         downY = lastY = e.clientY;
       });
 
-      canvas.addEventListener("pointermove", (e) => {
+      window.addEventListener("pointermove", (e) => {
         const x = e.clientX;
         const y = e.clientY;
+        camTargetX = ((x / Math.max(1, W)) - 0.5) * 1.4;
+        camTargetY = ((y / Math.max(1, H)) - 0.5) * 1.2;
 
         if (pointerDown) {
           const dx = x - lastX;
-          if (Math.hypot(x - downX, y - downY) > 10) {
-            pointerMoved = true;
-          }
-          // Parmağı / fareyi kaydırınca ağacı ve küreleri gerçek rüzgar gibi salla
-          manualWindImpulse = Math.max(-0.26, Math.min(0.26, manualWindImpulse + dx * 0.0012));
+          if (Math.hypot(x - downX, y - downY) > 10) pointerMoved = true;
+          manualWindImpulse = Math.max(-0.28, Math.min(0.28, manualWindImpulse + dx * 0.0013));
           lastX = x;
           lastY = y;
         } else if (!pickMode) {
@@ -2171,7 +3200,7 @@
         if (pickMode) {
           pendingCoord = screenToNorm(x, y);
           coordStatus.textContent = "Seçilen dal hazır ✓";
-          spawnEmberBurst(x, y, 16);
+          spawnEmberBurst(x, y, 18);
           setPickMode(false);
           openModal(addModal);
           return;
@@ -2187,7 +3216,7 @@
         if (hitDormant) {
           pendingCoord = { rx: hitDormant.rx, ry: hitDormant.ry };
           coordStatus.textContent = "Seçilen küre yuvası hazır ✓";
-          spawnEmberBurst(hitDormant.x, hitDormant.y, 14);
+          spawnEmberBurst(hitDormant.x, hitDormant.y, 16);
           openModal(addModal);
         }
       });
@@ -2195,7 +3224,7 @@
       canvas.addEventListener("pointercancel", () => { pointerDown = false; });
 
       // ==========================================
-      // 12. ANA ANIMASYON DONGUSU
+      // 13. ANA 60FPS RENDER DONGUSU
       // ==========================================
       let lastFrame = performance.now();
       function loop(now) {
@@ -2204,10 +3233,17 @@
         const timeSec = now * 0.001;
 
         updateTreeKinematics(timeSec, dt);
+
+        // Arka & Ana Sahne
         drawBackground(timeSec);
         drawCharredTree(timeSec);
         drawHangingOrnaments(timeSec, now);
         drawParticles(timeSec, dt);
+
+        // On Plan 3D Katmani (Karakter + Toz/Duman Patlamasi)
+        fxCtx.clearRect(0, 0, W, H);
+        updateAndDrawCharacter(timeSec, dt);
+        drawFxLayerEffects(dt);
 
         requestAnimationFrame(loop);
       }
